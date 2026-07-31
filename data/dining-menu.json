@@ -188,5 +188,25 @@
         "price_usd": 4.5
       }
     ]
+  },
+   {
+    "category": "Beverages",
+    "items": [
+      {
+        "name": "Vietnamese Ice Coffee",
+        "description_vi": "Cafe Vietnam",
+        "price_usd": 1.5
+      },
+      {
+        "name": "Coke",
+        "description_vi": "Nước ngọt",
+        "price_usd": 1.0
+      },
+      {
+        "name": "Lemonade",
+        "description_vi": "Nước chanh",
+        "price_usd": 1.0
+      }
+    ]
   }
 ]

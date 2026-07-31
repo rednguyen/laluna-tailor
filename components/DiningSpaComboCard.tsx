@@ -47,6 +47,7 @@ export default function DiningSpaComboCard({ combo }: { combo: DiningSpaCombo })
                   <li>1 Appetizer &amp; Salad of your choice</li>
                   <li>{diningItem.name}</li>
                   <li>1 Dessert of your choice</li>
+                  <li>1 Beverage of your choice</li>
                 </ul>
                 <p className="text-xs italic text-gray-500">{diningItem.description_vi}</p>
               </div>

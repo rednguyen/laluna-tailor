@@ -20,6 +20,7 @@ type SendComboBookingEmailArgs = {
   spaTreatment: string;
   appetizer: string;
   dessert: string;
+  beverage: string;
   secondo?: string;
   totalCost: number;
   firstName: string;
@@ -118,6 +119,7 @@ function buildComboBookingEmailHtml(args: SendComboBookingEmailArgs): string {
           <tr><td style="padding: 4px 0; color: #6b7280;">Appetizer &amp; Salad</td><td style="padding: 4px 0;">${args.appetizer}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Main Course</td><td style="padding: 4px 0;">${args.mainDish}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Dessert</td><td style="padding: 4px 0;">${args.dessert}</td></tr>
+          <tr><td style="padding: 4px 0; color: #6b7280;">Beverage</td><td style="padding: 4px 0;">${args.beverage}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Secondo</td><td style="padding: 4px 0;">${args.secondo || "-"}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Spa Treatment</td><td style="padding: 4px 0;">${args.spaTreatment}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Room Number</td><td style="padding: 4px 0;">${args.roomNumber}</td></tr>

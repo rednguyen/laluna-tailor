@@ -7,6 +7,7 @@ export const comboBookingSchema = z.object({
   spaTreatment: z.string().min(1),
   appetizer: z.string().min(1, "Please choose an appetizer or salad"),
   dessert: z.string().min(1, "Please choose a dessert"),
+  beverage: z.string().min(1, "Please choose a beverage"),
   secondo: z.string().optional().or(z.literal("")),
   firstName: z.string().min(1, "First Name is required"),
   lastName: z.string().min(1, "Last Name is required"),

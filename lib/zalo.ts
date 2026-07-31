@@ -19,6 +19,7 @@ type SendComboBookingZaloNotificationArgs = {
   spaTreatment: string;
   appetizer: string;
   dessert: string;
+  beverage: string;
   secondo?: string;
   totalCost: number;
   firstName: string;
@@ -78,10 +79,11 @@ export async function sendComboBookingZaloNotification(args: SendComboBookingZal
     `Appetizer & Salad: ${args.appetizer}`,
     `Main Course: ${args.mainDish}`,
     `Dessert: ${args.dessert}`,
+    `Beverage: ${args.beverage}`,
     `Secondo: ${args.secondo || "-"}`,
     `Spa Treatment: ${args.spaTreatment}`,
     `Total Cost: ${formatUsd(args.totalCost)}`,
-    `-----------------------------------------`,
+    `---------------------`,
     `Guest: ${args.firstName} ${args.lastName}`,
     `Room: ${args.roomNumber}`,
     `Email: ${args.email}`,
