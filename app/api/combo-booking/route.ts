@@ -50,7 +50,8 @@ export async function POST(request: NextRequest) {
       roomNumber: data.roomNumber,
       email: data.email,
       phone: data.phone,
-      appointmentTime: data.appointmentTime,
+      spaAppointmentTime: data.spaAppointmentTime,
+      diningAppointmentTime: data.diningAppointmentTime,
       comments: data.comments,
     });
   } catch (err) {
@@ -76,7 +77,8 @@ export async function POST(request: NextRequest) {
       roomNumber: data.roomNumber,
       email: data.email,
       phone: data.phone,
-      appointmentTime: data.appointmentTime,
+      spaAppointmentTime: data.spaAppointmentTime,
+      diningAppointmentTime: data.diningAppointmentTime,
       comments: data.comments,
     });
   } catch (err) {

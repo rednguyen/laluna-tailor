@@ -24,14 +24,14 @@ export default function Home() {
         </Link>
 
         <Link
-          href="/combo-package"
+          href="/combo-package/spa-dining"
           className="group rounded-2xl border border-gray-200 bg-white p-8 text-left shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:scale-95"
         >
           <h3 className="text-lg font-semibold text-gray-900 group-hover:text-brand-dark">
-            Combo Package
+            Spa + Dining Combos
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            Dining, spa, and tour packages exclusively for our guests.
+            Curated Spa + Dining combo packages exclusively for our guests.
           </p>
         </Link>
       </div>

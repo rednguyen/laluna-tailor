@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Modal from "./Modal";
+import AppointmentDateTimeFields from "./AppointmentDateTimeFields";
 import { findDiningItem, formatUsd, getDiningCategories, getDiningItemsByCategory } from "@/lib/diningMenu";
 import type { DiningSpaCombo } from "@/lib/diningSpaCombos";
 
@@ -42,17 +43,34 @@ export default function ComboBookingFormModal({
     dessert: "",
     beverage: "",
     secondo: "",
-    appointmentTime: "",
+    spaAppointmentTime: "",
+    diningAppointmentTime: "",
     comments: "",
   });
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [spaDate, setSpaDate] = useState("");
+  const [spaTimeSlot, setSpaTimeSlot] = useState("");
+  const [diningDate, setDiningDate] = useState("");
+  const [diningTimeSlot, setDiningTimeSlot] = useState("");
 
   const secondoItem = values.secondo ? findDiningItem(values.secondo) : undefined;
   const totalCost = combo.price + (secondoItem?.price_usd ?? 0);
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const updateSpaAppointment = (date: string, time: string) => {
+    setSpaDate(date);
+    setSpaTimeSlot(time);
+    handleChange("spaAppointmentTime", date && time ? `${date}T${time}` : "");
+  };
+
+  const updateDiningAppointment = (date: string, time: string) => {
+    setDiningDate(date);
+    setDiningTimeSlot(time);
+    handleChange("diningAppointmentTime", date && time ? `${date}T${time}` : "");
   };
 
   const handleNext = () => {
@@ -300,22 +318,25 @@ export default function ComboBookingFormModal({
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="appointmentTime"
-              className="mb-1 block text-sm font-medium text-gray-700"
-            >
-              Appointment Date &amp; Time<span className="text-red-500"> *</span>
-            </label>
-            <input
-              id="appointmentTime"
-              type="datetime-local"
-              required={step === 2}
-              value={values.appointmentTime}
-              onChange={(e) => handleChange("appointmentTime", e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand focus:outline-none"
-            />
-          </div>
+          <AppointmentDateTimeFields
+            idPrefix="spa-appointment"
+            label="Spa Treatment Date & Time"
+            dateValue={spaDate}
+            timeValue={spaTimeSlot}
+            onDateChange={(v) => updateSpaAppointment(v, spaTimeSlot)}
+            onTimeChange={(v) => updateSpaAppointment(spaDate, v)}
+            required={step === 2}
+          />
+
+          <AppointmentDateTimeFields
+            idPrefix="dining-appointment"
+            label="Dining Date & Time"
+            dateValue={diningDate}
+            timeValue={diningTimeSlot}
+            onDateChange={(v) => updateDiningAppointment(v, diningTimeSlot)}
+            onTimeChange={(v) => updateDiningAppointment(diningDate, v)}
+            required={step === 2}
+          />
 
           <div>
             <label htmlFor="comments" className="mb-1 block text-sm font-medium text-gray-700">

@@ -1,40 +1,73 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Modal from "./Modal";
 import ComboBookingFormModal from "./ComboBookingFormModal";
 import { findDiningItem, formatUsd } from "@/lib/diningMenu";
 import { findSpaItem } from "@/lib/spaMenu";
 import type { DiningSpaCombo } from "@/lib/diningSpaCombos";
 
+const COVER_IMAGE = "/combo-package/spa-dining-cover.png";
+
 export default function DiningSpaComboCard({ combo }: { combo: DiningSpaCombo }) {
   const [openModal, setOpenModal] = useState<"info" | "book" | null>(null);
+  const [coverFailed, setCoverFailed] = useState(false);
+  const hasCover = !coverFailed;
   const diningItem = findDiningItem(combo.diningItemName);
   const spaItem = findSpaItem(combo.spaItemName);
 
   return (
-    <div className="flex flex-col rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm">
-      <h3 className="text-lg font-semibold text-gray-900">{combo.name}</h3>
-      <p className="mt-1 text-sm text-gray-500">
-        {combo.diningItemName} + {combo.spaItemName}
-      </p>
-      <p className="mt-2 text-lg font-semibold text-brand-dark">{formatUsd(combo.price)}</p>
+    <div
+      className={`relative flex flex-col items-center overflow-hidden rounded-2xl border p-6 text-center shadow-sm ${
+        hasCover ? "border-white/10" : "border-gray-200 bg-white"
+      }`}
+    >
+      {hasCover && (
+        <>
+          <Image
+            src={COVER_IMAGE}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 360px, (min-width: 640px) 480px, 100vw"
+            className="object-cover opacity-75"
+            onError={() => setCoverFailed(true)}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/70" />
+        </>
+      )}
 
-      <div className="mt-4 flex w-full gap-2">
-        <button
-          type="button"
-          onClick={() => setOpenModal("info")}
-          className="flex-1 rounded-lg border border-brand-dark py-2 text-sm font-medium text-brand-dark transition-all duration-150 hover:bg-brand-tint/40 hover:shadow-sm active:scale-95"
-        >
-          More Info
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenModal("book")}
-          className="flex-1 rounded-lg bg-brand py-2 text-sm font-medium text-brand-contrast transition-all duration-150 hover:bg-brand-hover hover:shadow-md active:scale-95"
-        >
-          Book Now
-        </button>
+      <div className="relative z-10 flex w-full flex-col items-center">
+        <h3 className={`text-lg font-semibold ${hasCover ? "text-white" : "text-gray-900"}`}>
+          {combo.name}
+        </h3>
+        <p className={`mt-1 text-sm ${hasCover ? "text-white/80" : "text-gray-500"}`}>
+          {combo.diningItemName} + {combo.spaItemName}
+        </p>
+        <p className={`mt-2 text-lg font-semibold ${hasCover ? "text-brand" : "text-brand-dark"}`}>
+          {formatUsd(combo.price)}
+        </p>
+
+        <div className="mt-4 flex w-full gap-2">
+          <button
+            type="button"
+            onClick={() => setOpenModal("info")}
+            className={`flex-1 rounded-lg border py-2 text-sm font-medium transition-all duration-150 active:scale-95 ${
+              hasCover
+                ? "border-white text-white hover:bg-white/10 hover:shadow-sm"
+                : "border-brand-dark text-brand-dark hover:bg-brand-tint/40 hover:shadow-sm"
+            }`}
+          >
+            More Info
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenModal("book")}
+            className="flex-1 rounded-lg bg-brand py-2 text-sm font-medium text-brand-contrast transition-all duration-150 hover:bg-brand-hover hover:shadow-md active:scale-95"
+          >
+            Book Now
+          </button>
+        </div>
       </div>
 
       {openModal === "info" && (

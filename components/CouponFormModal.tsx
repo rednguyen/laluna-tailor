@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Modal from "./Modal";
+import AppointmentDateTimeFields from "./AppointmentDateTimeFields";
 import { couponFormFields } from "@/lib/formFields";
 import type { Shop } from "@/lib/shops";
 
@@ -19,9 +20,17 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState<string | null>(null);
+  const [appointmentDate, setAppointmentDate] = useState("");
+  const [appointmentTimeSlot, setAppointmentTimeSlot] = useState("");
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const updateAppointment = (date: string, time: string) => {
+    setAppointmentDate(date);
+    setAppointmentTimeSlot(time);
+    handleChange("appointmentTime", date && time ? `${date}T${time}` : "");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -75,38 +84,54 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
   return (
     <Modal title={`Get Coupon — ${shop.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        {couponFormFields.map((field) => (
-          <div key={field.name}>
-            <label
-              htmlFor={field.name}
-              className="mb-1 block text-sm font-medium text-gray-700"
-            >
-              {field.label}
-              {field.required && <span className="text-red-500"> *</span>}
-            </label>
-            {field.type === "textarea" ? (
-              <textarea
-                id={field.name}
-                required={field.required}
-                placeholder={field.placeholder}
-                value={values[field.name]}
-                onChange={(e) => handleChange(field.name, e.target.value)}
-                rows={3}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand focus:outline-none"
+        {couponFormFields.map((field) => {
+          if (field.name === "appointmentTime") {
+            return (
+              <AppointmentDateTimeFields
+                key={field.name}
+                idPrefix="appointment"
+                label={field.label}
+                dateValue={appointmentDate}
+                timeValue={appointmentTimeSlot}
+                onDateChange={(v) => updateAppointment(v, appointmentTimeSlot)}
+                onTimeChange={(v) => updateAppointment(appointmentDate, v)}
               />
-            ) : (
-              <input
-                id={field.name}
-                type={field.type}
-                required={field.required}
-                placeholder={field.placeholder}
-                value={values[field.name]}
-                onChange={(e) => handleChange(field.name, e.target.value)}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand focus:outline-none"
-              />
-            )}
-          </div>
-        ))}
+            );
+          }
+
+          return (
+            <div key={field.name}>
+              <label
+                htmlFor={field.name}
+                className="mb-1 block text-sm font-medium text-gray-700"
+              >
+                {field.label}
+                {field.required && <span className="text-red-500"> *</span>}
+              </label>
+              {field.type === "textarea" ? (
+                <textarea
+                  id={field.name}
+                  required={field.required}
+                  placeholder={field.placeholder}
+                  value={values[field.name]}
+                  onChange={(e) => handleChange(field.name, e.target.value)}
+                  rows={3}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand focus:outline-none"
+                />
+              ) : (
+                <input
+                  id={field.name}
+                  type={field.type}
+                  required={field.required}
+                  placeholder={field.placeholder}
+                  value={values[field.name]}
+                  onChange={(e) => handleChange(field.name, e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand focus:outline-none"
+                />
+              )}
+            </div>
+          );
+        })}
 
         {status === "error" && (
           <p className="text-sm text-red-600">{errorMessage}</p>

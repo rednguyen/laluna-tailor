@@ -27,7 +27,8 @@ type SendComboBookingZaloNotificationArgs = {
   roomNumber: string;
   email: string;
   phone?: string;
-  appointmentTime: string;
+  spaAppointmentTime: string;
+  diningAppointmentTime: string;
   comments?: string;
 };
 
@@ -88,7 +89,8 @@ export async function sendComboBookingZaloNotification(args: SendComboBookingZal
     `Room: ${args.roomNumber}`,
     `Email: ${args.email}`,
     `Phone: ${args.phone || "-"}`,
-    `Appointment: ${formatAppointmentTime(args.appointmentTime)}`,
+    `Spa Appointment: ${formatAppointmentTime(args.spaAppointmentTime)}`,
+    `Dining Appointment: ${formatAppointmentTime(args.diningAppointmentTime)}`,
     `Comments: ${args.comments || "-"}`,
   ].join("\n");
 

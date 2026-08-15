@@ -28,7 +28,8 @@ type SendComboBookingEmailArgs = {
   roomNumber: string;
   email: string;
   phone?: string;
-  appointmentTime: string;
+  spaAppointmentTime: string;
+  diningAppointmentTime: string;
   comments?: string;
 };
 
@@ -102,7 +103,8 @@ export async function sendCouponEmail(args: SendCouponEmailArgs) {
 }
 
 function buildComboBookingEmailHtml(args: SendComboBookingEmailArgs): string {
-  const appointment = formatAppointmentTime(args.appointmentTime);
+  const spaAppointment = formatAppointmentTime(args.spaAppointmentTime);
+  const diningAppointment = formatAppointmentTime(args.diningAppointmentTime);
 
   return `
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #1f2937;">
@@ -123,7 +125,8 @@ function buildComboBookingEmailHtml(args: SendComboBookingEmailArgs): string {
           <tr><td style="padding: 4px 0; color: #6b7280;">Secondo</td><td style="padding: 4px 0;">${args.secondo || "-"}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Spa Treatment</td><td style="padding: 4px 0;">${args.spaTreatment}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Room Number</td><td style="padding: 4px 0;">${args.roomNumber}</td></tr>
-          <tr><td style="padding: 4px 0; color: #6b7280;">Appointment</td><td style="padding: 4px 0;">${appointment}</td></tr>
+          <tr><td style="padding: 4px 0; color: #6b7280;">Spa Appointment</td><td style="padding: 4px 0;">${spaAppointment}</td></tr>
+          <tr><td style="padding: 4px 0; color: #6b7280;">Dining Appointment</td><td style="padding: 4px 0;">${diningAppointment}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Phone</td><td style="padding: 4px 0;">${args.phone || "-"}</td></tr>
           <tr><td style="padding: 4px 0; color: #6b7280;">Comments</td><td style="padding: 4px 0;">${args.comments || "-"}</td></tr>
         </tbody>

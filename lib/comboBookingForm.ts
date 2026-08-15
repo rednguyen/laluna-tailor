@@ -14,7 +14,8 @@ export const comboBookingSchema = z.object({
   roomNumber: z.string().min(1, "Room Number is required"),
   email: z.string().email("Email Address must be a valid email"),
   phone: z.string().optional().or(z.literal("")),
-  appointmentTime: z.string().min(1, "Appointment Date & Time is required"),
+  spaAppointmentTime: z.string().min(1, "Spa Treatment Date & Time is required"),
+  diningAppointmentTime: z.string().min(1, "Dining Date & Time is required"),
   comments: z.string().optional().or(z.literal("")),
 });
 

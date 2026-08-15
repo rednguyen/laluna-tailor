@@ -26,7 +26,7 @@ export default function ShopCard({ shop }: { shop: Shop }) {
             alt=""
             fill
             sizes="(min-width: 640px) 480px, 100vw"
-            className="object-cover"
+            className="object-cover opacity-75"
             onError={() => setCoverFailed(true)}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/70" />
