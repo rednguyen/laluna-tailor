@@ -4,9 +4,9 @@ Guest services site for Laluna Hoi An Riverside Hotel & Spa, meant to be reached
 `www.lalunahoian.services` (typically via a QR code in-room). The homepage (`/`) lets
 guests choose between service categories:
 
-- **`/tailor`** — 4 partner tailor shops; guests can view shop info and request a
-  10%-off coupon, emailed to them (hotel CC'd, plus a staff Zalo notification). No
-  database — coupon codes are generated on the fly and delivered by email only.
+- **`/tailor`** — 4 partner tailor shops; guests can view shop info and **Book Now** to
+  request an appointment. The guest gets a confirmation email (hotel CC'd) and a staff Zalo
+  notification is queued in Supabase. This app keeps no database of its own.
 - **`/combo-package`** — dining, spa, and tour packages. Currently a placeholder page;
   build this out the same way `/tailor` was built once that content is ready.
 
@@ -17,11 +17,17 @@ appear on every route automatically.
 
 - **Next.js (App Router) + TypeScript + Tailwind** — single page app, deployed as a static
   frontend + serverless API route.
-- **`/api/coupon`** — Next.js Route Handler (runs as a Vercel serverless function) that
-  validates the form, generates a `LALUNA-XXXXXXXX` code, and sends the email.
+- **`/api/tailor-booking`** and **`/api/combo-booking`** — Next.js Route Handlers (run as
+  Vercel serverless functions) that validate the form, send the confirmation email, and queue
+  the staff notification.
 - **[Resend](https://resend.com)** — transactional email delivery.
-- **[Zalo Bot](https://bot.zapps.me)** — posts a coupon notification to a hotel staff Zalo
-  chat (best-effort: if this fails, the guest's email still goes out).
+- **Supabase queue (LalunaZaloChatBot)** — each tailor / combo booking inserts a row into the
+  `zalo_queue` table of the LalunaZaloChatBot Supabase project, form answers in `data`. Each
+  tailor shop has its own `kind`, `tailor-<shop id without "-tailor">` (e.g. shop id
+  `bebe-tailor` → `tailor-bebe`), so each shop
+  can go to its own Zalo group; combo bookings use `combo-booking`. Adding a shop to
+  `lib/shops.ts` needs a matching `zalo_kinds` row, or its bookings can't be queued. The bot on the VPS sends it to the Zalo group set for
+  that kind in `zalo_kinds`. Best-effort: if the insert fails, the guest's email still goes out.
 - **Zod** — request validation.
 
 ## Local setup
@@ -37,9 +43,10 @@ appear on every route automatically.
    - `RESEND_API_KEY` — from https://resend.com/api-keys
    - `FROM_EMAIL` — an address on a domain verified in Resend (use `onboarding@resend.dev`
      to test before your domain is verified)
-   - `HOTEL_EMAIL` — the hotel inbox that should be CC'd on every coupon email
-   - `ZALO_BOT_TOKEN` — token for your Zalo bot
-   - `ZALO_CHAT_ID` — the group/chat id the bot should post coupon notifications into
+   - `HOTEL_EMAIL` — the hotel inbox that should be CC'd on every booking email
+   - `SUPABASE_URL` — the LalunaZaloChatBot project URL (`https://ciwocwshhhyzcmkgiokv.supabase.co`)
+   - `SUPABASE_SECRET_KEY` — Supabase **Project Settings → API Keys → Secret key** (`sb_secret_…`).
+     Server-side only; never prefix it with `NEXT_PUBLIC_`.
 3. Run the dev server:
    ```bash
    npm run dev
@@ -55,21 +62,20 @@ appear on every route automatically.
 - **Shops** (name, address, logo, description/story): [lib/shops.ts](lib/shops.ts).
   Drop logo images into [public/shops/](public/shops/) matching the filenames referenced
   there. If a logo is missing, the card falls back to a circle with the shop's initials.
-- **Coupon form fields**: [lib/formFields.ts](lib/formFields.ts). This one file drives both
+- **Tailor booking form fields**: [lib/formFields.ts](lib/formFields.ts). This one file drives both
   the rendered form and the server-side validation — add, remove, reorder, or change
   required/optional there and both sides stay in sync.
 - **Email template / hotel branding**: [lib/email.ts](lib/email.ts).
-- **Zalo staff notification text**: [lib/zalo.ts](lib/zalo.ts).
-- **Coupon code format / discount %**: [lib/coupon.ts](lib/coupon.ts).
-
+- **Zalo queue row (kind names, data sent)**: [lib/zaloQueue.ts](lib/zaloQueue.ts). The message
+  text itself is built by the LalunaZaloChatBot bot.
 ## Deploying to Vercel
 
 1. Push this repo to GitHub (or GitLab/Bitbucket).
 2. In [Vercel](https://vercel.com/new), import the repo — it auto-detects Next.js, no
    config needed.
 3. Add the environment variables from `.env.example` under **Project Settings →
-   Environment Variables** (`RESEND_API_KEY`, `FROM_EMAIL`, `HOTEL_EMAIL`, `ZALO_BOT_TOKEN`,
-   `ZALO_CHAT_ID`).
+   Environment Variables** (`RESEND_API_KEY`, `FROM_EMAIL`, `HOTEL_EMAIL`, `SUPABASE_URL`,
+   `SUPABASE_SECRET_KEY`).
 4. Deploy. Under **Project Settings → Domains**, add `www.lalunahoian.services` and
    follow Vercel's instructions to point its DNS (a `CNAME` record) at Vercel. Point
    your QR code at `https://www.lalunahoian.services/tailor` once that's live (or the

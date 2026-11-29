@@ -19,7 +19,7 @@ export default function Home() {
             Tailor Services
           </h3>
           <p className="mt-2 text-sm text-gray-500">
-            Exclusive discount coupons from our partner tailor shops in Hoi An.
+            Book an appointment with our partner tailor shops in Hoi An.
           </p>
         </Link>
 

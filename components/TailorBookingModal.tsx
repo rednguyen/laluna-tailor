@@ -2,23 +2,22 @@
 
 import { useState } from "react";
 import Modal from "./Modal";
-import { couponFormFields } from "@/lib/formFields";
+import { tailorBookingFormFields } from "@/lib/formFields";
 import type { Shop } from "@/lib/shops";
 
-type CouponFormModalProps = {
+type TailorBookingModalProps = {
   shop: Shop;
   onClose: () => void;
 };
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export default function CouponFormModal({ shop, onClose }: CouponFormModalProps) {
+export default function TailorBookingModal({ shop, onClose }: TailorBookingModalProps) {
   const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(couponFormFields.map((field) => [field.name, ""]))
+    Object.fromEntries(tailorBookingFormFields.map((field) => [field.name, ""]))
   );
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [couponCode, setCouponCode] = useState<string | null>(null);
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -30,7 +29,7 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
     setErrorMessage(null);
 
     try {
-      const res = await fetch("/api/coupon", {
+      const res = await fetch("/api/tailor-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, shopId: shop.id, shopName: shop.name }),
@@ -42,7 +41,6 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
         throw new Error(data.error || "Something went wrong. Please try again.");
       }
 
-      setCouponCode(data.couponCode);
       setStatus("success");
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Something went wrong.");
@@ -54,13 +52,9 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
     return (
       <Modal title="You're all set!" onClose={onClose}>
         <p className="text-gray-700">
-          Your coupon for <strong>{shop.name}</strong> has been emailed to{" "}
-          <strong>{values.email}</strong>.
+          Your appointment request for <strong>{shop.name}</strong> has been sent. A confirmation
+          has been emailed to <strong>{values.email}</strong>, and our team will follow up shortly.
         </p>
-        <div className="mt-4 rounded-lg bg-brand-tint/40 p-4 text-center">
-          <p className="text-sm text-gray-500">Your 10% off code</p>
-          <p className="text-xl font-bold tracking-wide text-brand-dark">{couponCode}</p>
-        </div>
         <button
           type="button"
           onClick={onClose}
@@ -73,9 +67,9 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
   }
 
   return (
-    <Modal title={`Get Coupon — ${shop.name}`} onClose={onClose}>
+    <Modal title={`Book Now — ${shop.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        {couponFormFields.map((field) => (
+        {tailorBookingFormFields.map((field) => (
           <div key={field.name}>
             <label
               htmlFor={field.name}
@@ -120,7 +114,7 @@ export default function CouponFormModal({ shop, onClose }: CouponFormModalProps)
           {status === "submitting" && (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-contrast/30 border-t-brand-contrast" />
           )}
-          {status === "submitting" ? "Sending..." : "Get My Coupon"}
+          {status === "submitting" ? "Sending..." : "Book Now"}
         </button>
       </form>
     </Modal>

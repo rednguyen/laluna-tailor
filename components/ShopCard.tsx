@@ -4,12 +4,12 @@ import { useState } from "react";
 import Image from "next/image";
 import ShopLogo from "./ShopLogo";
 import ShopInfoModal from "./ShopInfoModal";
-import CouponFormModal from "./CouponFormModal";
+import TailorBookingModal from "./TailorBookingModal";
 import type { Shop } from "@/lib/shops";
 import { googleMapsUrl } from "@/lib/googleMaps";
 
 export default function ShopCard({ shop }: { shop: Shop }) {
-  const [openModal, setOpenModal] = useState<"info" | "coupon" | null>(null);
+  const [openModal, setOpenModal] = useState<"info" | "booking" | null>(null);
   const [coverFailed, setCoverFailed] = useState(false);
   const hasCover = !coverFailed;
 
@@ -65,10 +65,10 @@ export default function ShopCard({ shop }: { shop: Shop }) {
           </button>
           <button
             type="button"
-            onClick={() => setOpenModal("coupon")}
+            onClick={() => setOpenModal("booking")}
             className="flex-1 rounded-lg bg-brand py-2 text-sm font-medium text-brand-contrast transition-all duration-150 hover:bg-brand-hover hover:shadow-md active:scale-95"
           >
-            Get Coupon
+            Book Now
           </button>
         </div>
       </div>
@@ -76,8 +76,8 @@ export default function ShopCard({ shop }: { shop: Shop }) {
       {openModal === "info" && (
         <ShopInfoModal shop={shop} onClose={() => setOpenModal(null)} />
       )}
-      {openModal === "coupon" && (
-        <CouponFormModal shop={shop} onClose={() => setOpenModal(null)} />
+      {openModal === "booking" && (
+        <TailorBookingModal shop={shop} onClose={() => setOpenModal(null)} />
       )}
     </div>
   );

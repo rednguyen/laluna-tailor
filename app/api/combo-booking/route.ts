@@ -3,7 +3,7 @@ import { comboBookingSchema } from "@/lib/comboBookingForm";
 import { diningSpaCombos } from "@/lib/diningSpaCombos";
 import { findDiningItem } from "@/lib/diningMenu";
 import { sendComboBookingEmail } from "@/lib/email";
-import { sendComboBookingZaloNotification } from "@/lib/zalo";
+import { queueComboBookingNotification } from "@/lib/zaloQueue";
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await sendComboBookingZaloNotification({
+    await queueComboBookingNotification({
       comboName: data.comboName,
       mainDish: data.mainDish,
       spaTreatment: data.spaTreatment,
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
       comments: data.comments,
     });
   } catch (err) {
-    console.error("Failed to send combo booking Zalo notification", err);
+    console.error("Failed to queue combo booking Zalo notification in Supabase", err);
   }
 
   return NextResponse.json({ success: true });

@@ -10,9 +10,9 @@ export type FormFieldDef = {
   placeholder?: string;
 };
 
-// Drives the rendered coupon form. Keep couponFormSchema below in sync when
+// Drives the rendered tailor booking form. Keep tailorBookingSchema below in sync when
 // fields are added, removed, or renamed.
-export const couponFormFields: FormFieldDef[] = [
+export const tailorBookingFormFields: FormFieldDef[] = [
   { name: "firstName", label: "First Name", type: "text", required: true },
   { name: "lastName", label: "Last Name", type: "text", required: true },
   { name: "roomNumber", label: "Room Number", type: "text", required: true },
@@ -33,7 +33,7 @@ export const couponFormFields: FormFieldDef[] = [
   },
 ];
 
-export const couponFormSchema = z.object({
+export const tailorBookingSchema = z.object({
   firstName: z.string().min(1, "First Name is required"),
   lastName: z.string().min(1, "Last Name is required"),
   roomNumber: z.string().min(1, "Room Number is required"),
@@ -45,4 +45,4 @@ export const couponFormSchema = z.object({
   shopName: z.string().min(1, "Shop is required"),
 });
 
-export type CouponFormValues = z.infer<typeof couponFormSchema>;
+export type TailorBookingValues = z.infer<typeof tailorBookingSchema>;
