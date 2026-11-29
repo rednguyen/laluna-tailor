@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Modal from "./Modal";
+import AppointmentPicker from "./AppointmentPicker";
 import { findDiningItem, formatUsd, getDiningCategories, getDiningItemsByCategory } from "@/lib/diningMenu";
 import type { DiningSpaCombo } from "@/lib/diningSpaCombos";
 
@@ -53,6 +54,11 @@ export default function ComboBookingFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!values.appointmentTime) {
+      setErrorMessage("Please choose an appointment time.");
+      setStatus("error");
+      return;
+    }
     setStatus("submitting");
     setErrorMessage(null);
 
@@ -249,22 +255,11 @@ export default function ComboBookingFormModal({
         </div>
 
 
-        <div>
-          <label
-            htmlFor="appointmentTime"
-            className="mb-1 block text-sm font-medium text-gray-700"
-          >
-            Appointment Date &amp; Time<span className="text-red-500"> *</span>
-          </label>
-          <input
-            id="appointmentTime"
-            type="datetime-local"
-            required
-            value={values.appointmentTime}
-            onChange={(e) => handleChange("appointmentTime", e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-brand focus:outline-none"
-          />
-        </div>
+        <AppointmentPicker
+          id="appointmentTime"
+          value={values.appointmentTime}
+          onChange={(value) => handleChange("appointmentTime", value)}
+        />
 
         <div>
           <label htmlFor="comments" className="mb-1 block text-sm font-medium text-gray-700">

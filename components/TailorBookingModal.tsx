@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Modal from "./Modal";
+import AppointmentPicker from "./AppointmentPicker";
 import { tailorBookingFormFields } from "@/lib/formFields";
 import type { Shop } from "@/lib/shops";
 
@@ -25,6 +26,11 @@ export default function TailorBookingModal({ shop, onClose }: TailorBookingModal
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!values.appointmentTime) {
+      setErrorMessage("Please choose an appointment time.");
+      setStatus("error");
+      return;
+    }
     setStatus("submitting");
     setErrorMessage(null);
 
@@ -69,7 +75,15 @@ export default function TailorBookingModal({ shop, onClose }: TailorBookingModal
   return (
     <Modal title={`Book Now — ${shop.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        {tailorBookingFormFields.map((field) => (
+        {tailorBookingFormFields.map((field) =>
+          field.type === "appointment" ? (
+            <AppointmentPicker
+              key={field.name}
+              id={field.name}
+              value={values[field.name]}
+              onChange={(value) => handleChange(field.name, value)}
+            />
+          ) : (
           <div key={field.name}>
             <label
               htmlFor={field.name}
@@ -100,7 +114,8 @@ export default function TailorBookingModal({ shop, onClose }: TailorBookingModal
               />
             )}
           </div>
-        ))}
+          )
+        )}
 
         {status === "error" && (
           <p className="text-sm text-red-600">{errorMessage}</p>

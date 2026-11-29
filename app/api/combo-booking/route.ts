@@ -3,6 +3,7 @@ import { comboBookingSchema } from "@/lib/comboBookingForm";
 import { diningSpaCombos } from "@/lib/diningSpaCombos";
 import { findDiningItem } from "@/lib/diningMenu";
 import { sendComboBookingEmail } from "@/lib/email";
+import { isBookableAppointment } from "@/lib/appointment";
 import { queueComboBookingNotification } from "@/lib/zaloQueue";
 
 export async function POST(request: NextRequest) {
@@ -28,7 +29,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid combo package." }, { status: 400 });
   }
 
-  const secondoItem = data.secondo ? findDiningItem(data.secondo) : undefined;
+  if (!isBookableAppointment(data.appointmentTime)) {
+    return NextResponse.json(
+      { error: "That appointment time is no longer available. Please choose another time." },
+      { status: 400 }
+    );
+  }
+
+  const secondoItem =data.secondo ? findDiningItem(data.secondo) : undefined;
   if (data.secondo && !secondoItem) {
     return NextResponse.json({ error: "Invalid secondo selection." }, { status: 400 });
   }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { tailorBookingSchema } from "@/lib/formFields";
 import { shops } from "@/lib/shops";
+import { isBookableAppointment } from "@/lib/appointment";
 import { sendTailorBookingEmail } from "@/lib/email";
 import { queueTailorBookingNotification } from "@/lib/zaloQueue";
 
@@ -26,6 +27,13 @@ export async function POST(request: NextRequest) {
   const shop = shops.find((s) => s.id === data.shopId);
   if (!shop) {
     return NextResponse.json({ error: "Invalid tailor shop." }, { status: 400 });
+  }
+
+  if (!isBookableAppointment(data.appointmentTime)) {
+    return NextResponse.json(
+      { error: "That appointment time is no longer available. Please choose another time." },
+      { status: 400 }
+    );
   }
 
   const booking = {

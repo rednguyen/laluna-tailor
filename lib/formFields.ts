@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export type FormFieldType = "text" | "email" | "tel" | "textarea" | "datetime-local";
+// "appointment" renders the date + time-slot picker (components/AppointmentPicker.tsx).
+export type FormFieldType = "text" | "email" | "tel" | "textarea" | "appointment";
 
 export type FormFieldDef = {
   name: string;
@@ -21,7 +22,7 @@ export const tailorBookingFormFields: FormFieldDef[] = [
   {
     name: "appointmentTime",
     label: "Appointment Date & Time",
-    type: "datetime-local",
+    type: "appointment",
     required: true,
   },
   {

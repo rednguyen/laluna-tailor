@@ -34,6 +34,28 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* iOS Safari gives date/time inputs a native minimum width (so they stick out past
+   w-full fields), centres their text, and collapses their height when empty.
+   Make them size like the other text inputs. */
+@layer base {
+  input[type="datetime-local"],
+  input[type="date"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.375rem; /* same as the text inputs: py-2 + text-sm line + border */
+  }
+
+  input[type="datetime-local"]::-webkit-date-and-time-value,
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
 @keyframes overlay-in {
   from {
     opacity: 0;
