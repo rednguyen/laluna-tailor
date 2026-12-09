@@ -82,3 +82,11 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Horizontal carousels scroll by swipe; hide the scrollbar track. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

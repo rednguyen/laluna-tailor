@@ -5,19 +5,29 @@ import Image from "next/image";
 import ShopLogo from "./ShopLogo";
 import ShopInfoModal from "./ShopInfoModal";
 import TailorBookingModal from "./TailorBookingModal";
-import type { Shop } from "@/lib/shops";
+import { shopTiers, type Shop } from "@/lib/shops";
 import { googleMapsUrl } from "@/lib/googleMaps";
 
-export default function ShopCard({ shop }: { shop: Shop }) {
+type ShopCardProps = {
+  shop: Shop;
+  /** "featured": large hero card for the carousel. "compact": small card for a 2-column grid. */
+  variant?: "featured" | "compact";
+};
+
+export default function ShopCard({ shop, variant = "compact" }: ShopCardProps) {
   const [openModal, setOpenModal] = useState<"info" | "booking" | null>(null);
   const [coverFailed, setCoverFailed] = useState(false);
   const hasCover = !coverFailed;
+  const featured = variant === "featured";
+  const tierLabel = shopTiers.find((t) => t.id === shop.tier)?.label;
 
   return (
     <div
-      className={`relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border p-6 text-center shadow-sm ${
-        hasCover ? "border-white/10" : "border-gray-200 bg-white"
-      }`}
+      className={`relative flex h-full flex-col items-center overflow-hidden text-center shadow-sm ${
+        featured
+          ? "min-h-[22rem] justify-end gap-3 rounded-3xl p-6 shadow-lg ring-2 ring-brand/70"
+          : "gap-2 rounded-2xl border p-4"
+      } ${hasCover ? "border-white/10" : "border-gray-200 bg-white"}`}
     >
       {hasCover && (
         <>
@@ -25,37 +35,55 @@ export default function ShopCard({ shop }: { shop: Shop }) {
             src={shop.coverImage}
             alt=""
             fill
-            sizes="(min-width: 640px) 480px, 100vw"
+            sizes={featured ? "(min-width: 640px) 480px, 85vw" : "(min-width: 640px) 360px, 50vw"}
             className="object-cover"
             onError={() => setCoverFailed(true)}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/45 to-black/70" />
+          <div
+            className={`absolute inset-0 bg-gradient-to-b ${
+              featured ? "from-black/10 via-black/35 to-black/85" : "from-black/30 via-black/50 to-black/75"
+            }`}
+          />
         </>
       )}
 
-      <div className="relative z-10 flex w-full flex-col items-center gap-3">
-        <div className="rounded-full shadow-md ring-4 ring-white">
-          <ShopLogo src={shop.logo} name={shop.name} size={72} />
+      <div className={`relative z-10 flex w-full flex-1 flex-col items-center ${featured ? "justify-end gap-3" : "gap-2"}`}>
+        {featured && tierLabel && (
+          <span className="rounded-full bg-brand px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-contrast shadow">
+            ✦ {tierLabel}
+          </span>
+        )}
+        <div className={`rounded-full shadow-md ${featured ? "ring-4 ring-brand" : "ring-2 ring-white"}`}>
+          <ShopLogo src={shop.logo} name={shop.name} size={featured ? 80 : 52} />
         </div>
-        <h3 className={`text-lg font-semibold ${hasCover ? "text-white" : "text-gray-900"}`}>
-          {shop.name}
-        </h3>
-        <a
-          href={googleMapsUrl(shop.address)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`text-sm underline decoration-1 underline-offset-2 ${
-            hasCover ? "text-white/80 hover:text-white" : "text-gray-500 hover:text-brand-dark"
+        <h3
+          className={`font-semibold ${featured ? "text-xl" : "text-sm leading-snug"} ${
+            hasCover ? "text-white" : "text-gray-900"
           }`}
         >
-          {shop.address}
-        </a>
+          {shop.name}
+        </h3>
 
-        <div className="mt-2 flex w-full gap-2">
+        {featured && (
+          <a
+            href={googleMapsUrl(shop.address)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`text-sm underline decoration-1 underline-offset-2 ${
+              hasCover ? "text-white/80 hover:text-white" : "text-gray-500 hover:text-brand-dark"
+            }`}
+          >
+            {shop.address}
+          </a>
+        )}
+
+        <div className={`mt-auto flex w-full gap-2 pt-2 ${featured ? "" : "flex-col"}`}>
           <button
             type="button"
             onClick={() => setOpenModal("info")}
-            className={`flex-1 rounded-lg border py-2 text-sm font-medium transition-all duration-150 active:scale-95 ${
+            className={`rounded-lg border font-medium transition-all duration-150 active:scale-95 ${
+              featured ? "order-1 flex-1 py-2 text-sm" : "order-2 py-1.5 text-xs"
+            } ${
               hasCover
                 ? "border-white text-white hover:bg-white/10 hover:shadow-sm"
                 : "border-brand-dark text-brand-dark hover:bg-brand-tint/40 hover:shadow-sm"
@@ -66,7 +94,9 @@ export default function ShopCard({ shop }: { shop: Shop }) {
           <button
             type="button"
             onClick={() => setOpenModal("booking")}
-            className="flex-1 rounded-lg bg-brand py-2 text-sm font-medium text-brand-contrast transition-all duration-150 hover:bg-brand-hover hover:shadow-md active:scale-95"
+            className={`rounded-lg bg-brand font-medium text-brand-contrast transition-all duration-150 hover:bg-brand-hover hover:shadow-md active:scale-95 ${
+              featured ? "order-2 flex-1 py-2 text-sm" : "order-1 py-2 text-sm"
+            }`}
           >
             Book Now
           </button>

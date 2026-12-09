@@ -36,6 +36,7 @@ export default function ShopLogo({ src, name, size = 64 }: ShopLogoProps) {
       alt={`${name} logo`}
       width={size}
       height={size}
+      style={{ width: size, height: size }}
       className="shrink-0 rounded-full object-cover"
       onError={() => setFailed(true)}
     />

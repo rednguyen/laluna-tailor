@@ -35,8 +35,8 @@ Guest presses Book Now → POST /api/tailor-booking
   5. Insert a zalo_queue row (kind = tailor-<shop>)    → if it fails: logged only
   6. { success: true } → guest sees "You're all set!"
 
-Later, on the VPS: the bot (cron, every minute) sends pending rows to the Zalo group set
-for that kind in zalo_kinds, then marks the row sent.
+Later, on the VPS: the bot (cron, every minute) sends pending rows to every Zalo group set
+for that kind in zalo_kinds.recipients, then marks the row sent.
 ```
 
 The email is what decides success: if the Supabase insert fails, the guest still gets their
@@ -54,8 +54,36 @@ Each tailor shop has its own `kind`, so each can go to its own Zalo group. The k
 | `bao-diep-tailor` | `tailor-bao-diep` |
 | `blue-xanh-tailor` | `tailor-blue-xanh` |
 
-Every kind needs a row in the bot's `zalo_kinds` table (with the shop's Zalo group), or Supabase
-rejects the insert. **Adding a shop** to `lib/shops.ts` therefore also needs a `zalo_kinds` row.
+Every kind needs a row in the bot's `zalo_kinds` table, or Supabase rejects the insert. The
+groups go in `recipients`, a list (one or more exact Zalo group names; the bot sends to each).
+
+### Adding a tailor shop
+
+1. Add the shop to [lib/shops.ts](lib/shops.ts). Its `id` ends in `-tailor` (e.g. `minh-tailor`);
+   don't change it once the shop is live, since the kind is built from it.
+2. Add its logo and cover image to [public/shops/](public/shops/) (see that folder's README).
+3. In Supabase (**SQL Editor**), add its `zalo_kinds` row **before** the shop goes live:
+   ```sql
+   insert into public.zalo_kinds (kind, recipients, expire_minutes)
+   values ('tailor-minh', array['<exact Zalo group name>'], null);
+   ```
+   - `kind`: `tailor-` + the shop id without `-tailor` (`minh-tailor` → `tailor-minh`).
+   - `recipients`: the exact Zalo group name(s), accents, capitals and spaces included. Several
+     groups: `array['Minh Tailor Staff', 'Laluna Front Desk']`. An apostrophe is written twice
+     (`'Minh''s Tailor'`).
+   - `expire_minutes`: `null`, so a booking is never dropped for being late.
+   - `enabled` is left out, so it's `true` and messages go out straight away.
+
+   Check it with `select kind, recipients, enabled from public.zalo_kinds order by kind;`.
+   To change a shop's groups later:
+   `update public.zalo_kinds set recipients = array['…'] where kind = 'tailor-minh';`
+4. Add the bot's Zalo account to each of those groups.
+5. Push to `master` (Vercel deploys), make a test booking and check its `zalo_queue` row turns
+   `sent` (see [Checking that staff messages go out](#checking-that-staff-messages-go-out)).
+
+The bot needs no change: every `tailor-…` kind uses the same tailor message.
+
+### What's in a queue row
 
 `data` on a tailor row (`phone` and `comments` may be `""`; `appointmentTime` is Vietnam time):
 
@@ -124,7 +152,7 @@ values (or the `zalo_kinds` rows), bookings still work and the queue error is on
 - **Homepage nav cards** (Tailor Services / Combo Package): [app/page.tsx](app/page.tsx).
 - **Shops** (name, address, logo, cover image, description/story): [lib/shops.ts](lib/shops.ts).
   Drop images into [public/shops/](public/shops/) (see its README). A new shop also needs a
-  `zalo_kinds` row (see [Zalo queue rows](#zalo-queue-rows)).
+  `zalo_kinds` row (see [Adding a tailor shop](#adding-a-tailor-shop)).
 - **Tailor booking form fields**: [lib/formFields.ts](lib/formFields.ts). This one file drives both
   the rendered form and the server-side validation — add, remove, reorder, or change
   required/optional there and both sides stay in sync. New fields also end up in the queue row's
