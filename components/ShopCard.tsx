@@ -64,18 +64,17 @@ export default function ShopCard({ shop, variant = "compact" }: ShopCardProps) {
           {shop.name}
         </h3>
 
-        {featured && (
-          <a
-            href={googleMapsUrl(shop.address)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`text-sm underline decoration-1 underline-offset-2 ${
-              hasCover ? "text-white/80 hover:text-white" : "text-gray-500 hover:text-brand-dark"
-            }`}
-          >
-            {shop.address}
-          </a>
-        )}
+        <a
+          href={googleMapsUrl(shop.address)}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={shop.address}
+          className={`underline decoration-1 underline-offset-2 ${
+            featured ? "text-sm" : "line-clamp-2 text-xs leading-snug"
+          } ${hasCover ? "text-white/80 hover:text-white" : "text-gray-500 hover:text-brand-dark"}`}
+        >
+          {shop.address}
+        </a>
 
         <div className={`mt-auto flex w-full gap-2 pt-2 ${featured ? "" : "flex-col"}`}>
           <button
