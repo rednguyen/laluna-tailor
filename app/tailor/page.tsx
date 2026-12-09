@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import ShopCard from "@/components/ShopCard";
-import ShopCarousel from "@/components/ShopCarousel";
 import { shops, shopTiers } from "@/lib/shops";
 
 export const metadata: Metadata = {
@@ -51,15 +50,11 @@ export default function TailorPage() {
                 <div className={`h-px flex-1 ${featured ? "bg-brand/50" : "bg-gray-200"}`} />
               </div>
 
-              {featured ? (
-                <ShopCarousel shops={tierShops} />
-              ) : (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  {tierShops.map((shop) => (
-                    <ShopCard key={shop.id} shop={shop} variant="compact" />
-                  ))}
-                </div>
-              )}
+              <div className={`grid gap-3 sm:gap-4 ${featured ? "grid-cols-1" : "grid-cols-2"}`}>
+                {tierShops.map((shop) => (
+                  <ShopCard key={shop.id} shop={shop} variant={featured ? "featured" : "compact"} />
+                ))}
+              </div>
             </section>
           );
         })}

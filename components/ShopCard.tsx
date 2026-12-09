@@ -35,7 +35,7 @@ export default function ShopCard({ shop, variant = "compact" }: ShopCardProps) {
             src={shop.coverImage}
             alt=""
             fill
-            sizes={featured ? "(min-width: 640px) 480px, 85vw" : "(min-width: 640px) 360px, 50vw"}
+            sizes={featured ? "(min-width: 768px) 736px, 100vw" : "(min-width: 640px) 360px, 50vw"}
             className="object-cover"
             onError={() => setCoverFailed(true)}
           />
