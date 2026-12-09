@@ -13,9 +13,20 @@ const tierIcons: Record<string, string> = { luxury: "✦", premium: "◆", value
 export default function TailorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-      <p className="mb-6 text-center text-sm text-gray-600">
-        Our recommended tailor shops — book your appointment below
-      </p>
+      <header className="mb-8 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-dark">
+          Tailoring in Hoi An
+        </p>
+        <h2 className="mt-2 text-2xl font-semibold text-brand-contrast sm:text-3xl">
+          Our Recommended Tailor Shops
+        </h2>
+        <div aria-hidden="true" className="mx-auto mt-3 flex items-center justify-center gap-2">
+          <span className="h-px w-10 bg-brand/60" />
+          <span className="text-sm text-brand">✦</span>
+          <span className="h-px w-10 bg-brand/60" />
+        </div>
+        <p className="mt-3 text-sm text-gray-600">Book your appointment below</p>
+      </header>
 
       <div className="flex flex-col gap-10">
         {shopTiers.map((tier) => {
