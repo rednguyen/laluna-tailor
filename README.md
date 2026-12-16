@@ -4,7 +4,8 @@ Guest services site for Laluna Hoi An Riverside Hotel & Spa, meant to be reached
 `www.lalunahoian.services` (typically via a QR code in-room). The homepage (`/`) lets
 guests choose between service categories:
 
-- **`/tailor`** — 4 partner tailor shops. Guests can view shop info and **Book Now** to request
+- **`/tailor`** — 5 partner tailor shops, grouped in 3 tiers (see
+  [Shops and tiers](#shops-and-tiers)). Guests can view shop info and **Book Now** to request
   an appointment: they get a confirmation email (hotel CC'd) and the shop's staff get a Zalo
   message through the LalunaZaloChatBot queue.
 - **`/combo-package`** — combo packages (Spa + Dining, Tours + Dining, Spa + Tours + Dining).
@@ -13,6 +14,20 @@ guests choose between service categories:
 
 This app keeps no database of its own. Shared header/footer (hotel branding, contact info)
 live in the root layout, so they appear on every route automatically.
+
+## Shops and tiers
+
+The `/tailor` page ([app/tailor/page.tsx](app/tailor/page.tsx)) lists the shops by tier, in
+this order ([lib/shops.ts](lib/shops.ts)). The label is what guests see:
+
+| Tier (`tier`) | Label shown | Cards | Shops |
+| --- | --- | --- | --- |
+| `luxury` | ✦ Hotel's Choice | Large, one per row | BeBe Tailor, Tuong Tailor |
+| `premium` | ◆ Highly Recommended | Medium, one per row | Yaly Couture Tailor |
+| `value` | ● Recommended | Compact, two per row | Blue Xanh Tailor, Bao Diep Tailor |
+
+To move a shop to another tier, change its `tier` in `lib/shops.ts`; tier labels and order are
+in `shopTiers` at the top of the same file.
 
 ## Stack
 
@@ -51,8 +66,9 @@ Each tailor shop has its own `kind`, so each can go to its own Zalo group. The k
 | --- | --- |
 | `bebe-tailor` | `tailor-bebe` |
 | `tuong-tailor` | `tailor-tuong` |
-| `bao-diep-tailor` | `tailor-bao-diep` |
+| `yaly-tailor` | `tailor-yaly` |
 | `blue-xanh-tailor` | `tailor-blue-xanh` |
+| `bao-diep-tailor` | `tailor-bao-diep` |
 
 Every kind needs a row in the bot's `zalo_kinds` table, or Supabase rejects the insert. The
 groups go in `recipients`, a list (one or more exact Zalo group names; the bot sends to each).
@@ -85,13 +101,16 @@ The bot needs no change: every `tailor-…` kind uses the same tailor message.
 
 ### What's in a queue row
 
-`data` on a tailor row (`phone` and `comments` may be `""`; `appointmentTime` is Vietnam time):
+`data` on a tailor row (`comments` may be `""`; `appointmentTime` is Vietnam time):
 
 ```json
 { "shopId": "bebe-tailor", "shopName": "BeBe Tailor", "firstName": "John", "lastName": "Smith",
-  "roomNumber": "203", "email": "john@example.com", "phone": "", "appointmentTime": "2026-11-30T10:30",
+  "roomNumber": "203", "email": "john@example.com", "appointmentTime": "2026-11-30T10:30",
   "comments": "" }
 ```
+
+The tailor form no longer asks for a phone number (removed 2026-12-15), so rows have no `phone`.
+The combo booking form still has one.
 
 The Zalo message text is built by the bot (`src/forms.js` in LalunaZaloChatBot), not here.
 

@@ -21,7 +21,6 @@ type QueueTailorBookingArgs = {
   lastName: string;
   roomNumber: string;
   email: string;
-  phone?: string;
   appointmentTime: string;
   comments?: string;
 };

@@ -43,7 +43,6 @@ export async function POST(request: NextRequest) {
     lastName: data.lastName,
     roomNumber: data.roomNumber,
     email: data.email,
-    phone: data.phone,
     appointmentTime: data.appointmentTime,
     comments: data.comments,
   };
