@@ -7,8 +7,6 @@ export const metadata: Metadata = {
   description: "Book an appointment with our partner tailor shops in Hoi An.",
 };
 
-const tierIcons: Record<string, string> = { luxury: "✦", premium: "◆", value: "●" };
-
 export default function TailorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
@@ -31,8 +29,8 @@ export default function TailorPage() {
         {shopTiers.map((tier) => {
           const tierShops = shops.filter((shop) => shop.tier === tier.id);
           if (tierShops.length === 0) return null;
-          const featured = tier.id === "luxury";
-          const variant = featured ? "featured" : tier.id === "premium" ? "medium" : "compact";
+          const variant = tier.variant;
+          const featured = variant === "featured";
 
           return (
             <section key={tier.id} aria-labelledby={`tier-${tier.id}`}>
@@ -44,7 +42,7 @@ export default function TailorPage() {
                   }`}
                 >
                   <span aria-hidden="true" className={featured ? "text-brand" : "text-gray-400"}>
-                    {tierIcons[tier.id]}
+                    {tier.icon}
                   </span>{" "}
                   {tier.label}
                 </h2>

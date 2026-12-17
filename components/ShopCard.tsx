@@ -5,17 +5,17 @@ import Image from "next/image";
 import ShopLogo from "./ShopLogo";
 import ShopInfoModal from "./ShopInfoModal";
 import TailorBookingModal from "./TailorBookingModal";
-import { shopTiers, type Shop } from "@/lib/shops";
+import { shopTiers, type Shop, type ShopCardVariant } from "@/lib/shops";
 import { googleMapsUrl } from "@/lib/googleMaps";
 
 type ShopCardProps = {
   shop: Shop;
   /**
-   * "featured": tall full-width card with a gold badge (Luxury).
-   * "medium": shorter full-width card with a silver badge (Premium).
-   * "compact": small card for a 2-column grid (Value).
+   * "featured": tall full-width card with a gold badge (Hotel's Choice).
+   * "medium": shorter full-width card with a silver badge (Good Value).
+   * "compact": small card for a 2-column grid (Recommended).
    */
-  variant?: "featured" | "medium" | "compact";
+  variant?: ShopCardVariant;
 };
 
 export default function ShopCard({ shop, variant = "compact" }: ShopCardProps) {

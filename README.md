@@ -22,12 +22,12 @@ this order ([lib/shops.ts](lib/shops.ts)). The label is what guests see:
 
 | Tier (`tier`) | Label shown | Cards | Shops |
 | --- | --- | --- | --- |
-| `luxury` | ✦ Hotel's Choice | Large, one per row | BeBe Tailor, Tuong Tailor |
-| `premium` | ◆ Highly Recommended | Medium, one per row | Yaly Couture Tailor |
-| `value` | ● Recommended | Compact, two per row | Blue Xanh Tailor, Bao Diep Tailor |
+| `hotelChoice` | ✦ Hotel's Choice | Large, one per row | BeBe Tailor, Tuong Tailor |
+| `goodValue` | ◆ Good Value | Medium, one per row | Blue Xanh Tailor, Bao Diep Tailor |
+| `recommended` | ● Recommended | Compact, two per row (a lone card is centred) | Yaly Couture Tailor |
 
-To move a shop to another tier, change its `tier` in `lib/shops.ts`; tier labels and order are
-in `shopTiers` at the top of the same file.
+To move a shop to another tier, change its `tier` in `lib/shops.ts`. Tier order, labels, icons
+and card sizes are in `shopTiers` at the top of the same file.
 
 ## Stack
 

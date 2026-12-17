@@ -1,10 +1,13 @@
-export type ShopTier = "luxury" | "premium" | "value";
+export type ShopTier = "hotelChoice" | "goodValue" | "recommended";
 
-/** Tiers in display order, with the label guests see. */
-export const shopTiers: { id: ShopTier; label: string }[] = [
-  { id: "luxury", label: "Hotel's Choice" },
-  { id: "premium", label: "Highly Recommended" },
-  { id: "value", label: "Recommended" },
+/** Card size: "featured" large, "medium" full width, "compact" two per row. */
+export type ShopCardVariant = "featured" | "medium" | "compact";
+
+/** Tiers in display order, with the label guests see, its icon and the card size. */
+export const shopTiers: { id: ShopTier; label: string; icon: string; variant: ShopCardVariant }[] = [
+  { id: "hotelChoice", label: "Hotel's Choice", icon: "✦", variant: "featured" },
+  { id: "goodValue", label: "Good Value", icon: "◆", variant: "medium" },
+  { id: "recommended", label: "Recommended", icon: "●", variant: "compact" },
 ];
 
 export type Shop = {
@@ -21,7 +24,7 @@ export const shops: Shop[] = [
   {
     id: "bebe-tailor",
     name: "BeBe Tailor",
-    tier: "luxury",
+    tier: "hotelChoice",
     address: "05-07 Hoang Dieu, Hoi An, Da Nang, Vietnam",
     logo: "/shops/bebe-tailor.png",
     coverImage: "/shops/bebe-tailor-cover.jpg",
@@ -30,7 +33,7 @@ export const shops: Shop[] = [
   {
     id: "tuong-tailor",
     name: "Tuong Tailor",
-    tier: "luxury",
+    tier: "hotelChoice",
     address: "67 Tran Hung Dao, Hoi An, Da Nang, Vietnam",
     logo: "/shops/tuong-tailor.png",
     coverImage: "/shops/tuong-tailor-cover.jpg",
@@ -39,7 +42,7 @@ export const shops: Shop[] = [
   {
     id: "yaly-tailor",
     name: "Yaly Couture Tailor",
-    tier: "premium",
+    tier: "recommended",
     address: "47 Nguyen Thai Hoc, Hoi An, Da Nang, Vietnam",
     logo: "/shops/yaly-tailor.png",
     coverImage: "/shops/yaly-tailor-cover.jpg",
@@ -48,7 +51,7 @@ export const shops: Shop[] = [
   {
     id: "blue-xanh-tailor",
     name: "Blue Xanh Tailor",
-    tier: "value",
+    tier: "goodValue",
     address: "56 Tran Hung Dao, Hoi An, Da Nang, Vietnam",
     logo: "/shops/blue-xanh-tailor.png",
     coverImage: "/shops/blue-xanh-tailor-cover.jpg",
@@ -57,7 +60,7 @@ export const shops: Shop[] = [
   {
     id: "bao-diep-tailor",
     name: "Bao Diep Tailor",
-    tier: "value",
+    tier: "goodValue",
     address: "28 Tran Hung Dao, Hoi An, Da Nang, Vietnam",
     logo: "/shops/bao-diep-tailor.png",
     coverImage: "/shops/bao-diep-tailor-cover.jpg",
