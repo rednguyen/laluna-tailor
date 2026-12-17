@@ -24,7 +24,7 @@ this order ([lib/shops.ts](lib/shops.ts)). The label is what guests see:
 | --- | --- | --- | --- |
 | `hotelChoice` | ✦ Hotel's Choice | Large, one per row | BeBe Tailor, Tuong Tailor |
 | `goodValue` | ◆ Good Value | Medium, one per row, a bit narrower (85% width) | Blue Xanh Tailor, Bao Diep Tailor |
-| `recommended` | ● Recommended | Compact, two per row (a lone card is centred) | Yaly Couture Tailor |
+| `recommended` | ● Also Recommended | Compact, two per row; a lone card is a bit wider (65% width) and centred | Yaly Couture Tailor |
 
 To move a shop to another tier, change its `tier` in `lib/shops.ts`. Tier order, labels, icons
 and card sizes are in `shopTiers` at the top of the same file.

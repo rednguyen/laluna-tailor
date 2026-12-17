@@ -7,7 +7,7 @@ export type ShopCardVariant = "featured" | "medium" | "compact";
 export const shopTiers: { id: ShopTier; label: string; icon: string; variant: ShopCardVariant }[] = [
   { id: "hotelChoice", label: "Hotel's Choice", icon: "✦", variant: "featured" },
   { id: "goodValue", label: "Good Value", icon: "◆", variant: "medium" },
-  { id: "recommended", label: "Recommended", icon: "●", variant: "compact" },
+  { id: "recommended", label: "Also Recommended", icon: "●", variant: "compact" },
 ];
 
 export type Shop = {

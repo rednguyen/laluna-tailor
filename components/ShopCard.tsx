@@ -13,7 +13,7 @@ type ShopCardProps = {
   /**
    * "featured": tall full-width card with a gold badge (Hotel's Choice).
    * "medium": shorter full-width card with a silver badge (Good Value).
-   * "compact": small card for a 2-column grid (Recommended).
+   * "compact": small card for a 2-column grid (Also Recommended).
    */
   variant?: ShopCardVariant;
 };
