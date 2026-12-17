@@ -49,12 +49,19 @@ export default function TailorPage() {
                 <div className={`h-px flex-1 ${featured ? "bg-brand/50" : "bg-gray-200"}`} />
               </div>
 
-              {/* Compact cards sit two per row; a card left on its own is centred. */}
+              {/* Featured cards are full width, medium cards a bit narrower and centred,
+                  compact cards two per row (a card left on its own is centred). */}
               <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
                 {tierShops.map((shop) => (
                   <div
                     key={shop.id}
-                    className={variant === "compact" ? "w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.5rem)]" : "w-full"}
+                    className={
+                      variant === "compact"
+                        ? "w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.5rem)]"
+                        : variant === "medium"
+                          ? "w-[92%] sm:w-[85%]"
+                          : "w-full"
+                    }
                   >
                     <ShopCard shop={shop} variant={variant} />
                   </div>
