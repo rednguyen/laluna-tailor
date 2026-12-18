@@ -4,7 +4,7 @@ import { shops, shopTiers } from "@/lib/shops";
 
 export const metadata: Metadata = {
   title: "Tailor Services | Laluna Hoi An Riverside Hotel & Spa",
-  description: "Book an appointment with our partner tailor shops in Hoi An.",
+  description: "Book an appointment with Hoi An tailor shops recommended by our hotel.",
 };
 
 export default function TailorPage() {
