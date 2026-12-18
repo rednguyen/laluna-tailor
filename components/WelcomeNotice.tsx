@@ -45,8 +45,7 @@ export default function WelcomeNotice() {
           <p>
             Hoi An has many shops, and some are not what they seem. Please be
             careful with <strong>unknown shops</strong> or people on the street
-            who approach you, offer to guide you, or claim to work with our
-            hotel.
+            who approach you or offer to guide you.
           </p>
           <p>
             Laluna Hoi An Riverside Hotel &amp; Spa only recommends the shops
