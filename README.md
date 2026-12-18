@@ -4,7 +4,7 @@ Guest services site for Laluna Hoi An Riverside Hotel & Spa, meant to be reached
 `www.lalunahoian.services` (typically via a QR code in-room). The homepage (`/`) lets
 guests choose between service categories:
 
-- **`/tailor`** — 5 partner tailor shops, grouped in 3 tiers (see
+- **`/tailor`** — 5 tailor shops recommended by the hotel, grouped in 3 tiers (see
   [Shops and tiers](#shops-and-tiers)). Guests can view shop info and **Book Now** to request
   an appointment: they get a confirmation email (hotel CC'd) and the shop's staff get a Zalo
   message through the LalunaZaloChatBot queue.
