@@ -50,12 +50,12 @@ export const shops: Shop[] = [
   },
   {
     id: "blue-xanh-tailor",
-    name: "Blue Xanh Tailor",
+    name: "Blue Ms. Tam Tam",
     tier: "goodValue",
     address: "56 Tran Hung Dao, Hoi An, Da Nang, Vietnam",
-    logo: "/shops/blue-xanh-tailor.png",
+    logo: "/shops/blue-xanh-tailor-v2.png",
     coverImage: "/shops/blue-xanh-tailor-cover.jpg",
-    description: "-Blue Xanh is a local tailor shop in Hoi An offering custom-made clothing for men and women. From business suits and dresses to casual wear, customers can choose from a wide selection of fabrics and personalized designs. With measurement consultations and fitting sessions, the shop aims to provide garments tailored to each customer's preferences and style.\n\n-Located in the heart of Hoi An, Blue Xanh offers made-to-measure clothing crafted to suit your style and fit. Whether you're looking for a tailored suit, an elegant dress, or everyday apparel, the experienced team helps guide you through fabric selection, design options, and fittings to create clothing tailored to your preferences.",
+    description: "-Blue Ms. Tam Tam was founded more than 20 years ago by Ms. Tam Tam at 56 Tran Hung Dao. What began as a small local tailor shop has become a favourite of international travelers visiting Hoi An.\n\n-The shop sits in a traditional heritage building in Minh An ward, in the heart of the Ancient Town: a reminder of Hoi An's past as a busy trading port, where textile merchants and skilled artisans met.\n\n-Unlike the large, factory-style tailors in town, Blue Ms. Tam Tam is known for the personal touch of its owner. Returning guests fondly call her \"Auntie Tam Tam\": she greets visitors herself, helps them choose fabrics and checks every fitting. With little advertising, the shop has grown mostly through repeat customers and personal recommendations.",
   },
   {
     id: "bao-diep-tailor",
