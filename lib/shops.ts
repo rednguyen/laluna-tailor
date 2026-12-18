@@ -53,7 +53,7 @@ export const shops: Shop[] = [
     name: "Blue Ms. Tam Tam",
     tier: "goodValue",
     address: "56 Tran Hung Dao, Hoi An, Da Nang, Vietnam",
-    logo: "/shops/blue-xanh-tailor-v2.png",
+    logo: "/shops/blue-xanh-tailor.png",
     coverImage: "/shops/blue-xanh-tailor-cover.jpg",
     description: "-Blue Ms. Tam Tam was founded more than 20 years ago by Ms. Tam Tam at 56 Tran Hung Dao. What began as a small local tailor shop has become a favourite of international travelers visiting Hoi An.\n\n-The shop sits in a traditional heritage building in Minh An ward, in the heart of the Ancient Town: a reminder of Hoi An's past as a busy trading port, where textile merchants and skilled artisans met.\n\n-Unlike the large, factory-style tailors in town, Blue Ms. Tam Tam is known for the personal touch of its owner. Returning guests fondly call her \"Auntie Tam Tam\": she greets visitors herself, helps them choose fabrics and checks every fitting. With little advertising, the shop has grown mostly through repeat customers and personal recommendations.",
   },
