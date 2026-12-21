@@ -11,9 +11,9 @@ import { googleMapsUrl } from "@/lib/googleMaps";
 type ShopCardProps = {
   shop: Shop;
   /**
-   * "featured": tall full-width card with a gold badge (Hotel's Choice).
-   * "medium": shorter full-width card with a silver badge (Good Value).
-   * "compact": small card for a 2-column grid (Also Recommended).
+   * "featured": tall full-width card with a gold badge (Our Premium Choice).
+   * "medium": shorter full-width card with a silver badge (Highly Recommended).
+   * "compact": small card for a 2-column grid (Good Value).
    */
   variant?: ShopCardVariant;
 };
