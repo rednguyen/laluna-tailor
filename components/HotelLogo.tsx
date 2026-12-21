@@ -15,7 +15,7 @@ export default function HotelLogo() {
       width={160}
       height={80}
       priority
-      className="mx-auto mb-3 h-16 w-auto object-contain"
+      className="mx-auto h-20 w-auto object-contain"
       onError={() => setFailed(true)}
     />
   );
