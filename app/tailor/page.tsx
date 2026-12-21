@@ -22,7 +22,10 @@ export default function TailorPage() {
           <span className="text-sm text-brand">✦</span>
           <span className="h-px w-10 bg-brand/60" />
         </div>
-        <p className="mt-3 text-sm text-gray-600">Book your appointment below</p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-tint px-5 py-2 text-base font-semibold text-brand-contrast shadow-sm sm:text-lg">
+          Book your appointment below
+          <span aria-hidden="true" className="text-brand-dark">↓</span>
+        </p>
       </header>
 
       <div className="flex flex-col gap-10">
