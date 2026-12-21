@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import RiverScene from "@/components/RiverScene";
 import WelcomeNotice from "@/components/WelcomeNotice";
 import "./globals.css";
 
@@ -34,7 +34,7 @@ export default function RootLayout({
         <div className="flex min-h-screen flex-col bg-brand-50">
           <Header />
           <main className="flex flex-1 flex-col">{children}</main>
-          <Footer />
+          <RiverScene />
         </div>
         <WelcomeNotice />
       </body>

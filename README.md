@@ -12,8 +12,8 @@ guests choose between service categories:
   `/combo-package/spa-dining` lets guests pick dishes and a spa treatment and send a booking
   request (confirmation email; see the note on Zalo below).
 
-This app keeps no database of its own. Shared header/footer (hotel branding, contact info)
-live in the root layout, so they appear on every route automatically.
+This app keeps no database of its own. The shared header (hotel branding) and the Hoi An
+riverside photo at the bottom of each page live in the root layout, so they appear on every route automatically.
 
 ## Shops and tiers
 
