@@ -45,3 +45,23 @@ export const tailorBookingSchema = z.object({
 });
 
 export type TailorBookingValues = z.infer<typeof tailorBookingSchema>;
+
+// The Design Studio's "Send this design to a tailor" form: the same guest fields without an
+// appointment (the design is only a reference for the shops to look at), sent to one or more shops.
+export const designRequestFormFields = tailorBookingFormFields.filter(
+  (field) => field.type !== "appointment"
+);
+
+export const designRequestSchema = z.object({
+  firstName: z.string().min(1, "First Name is required"),
+  lastName: z.string().min(1, "Last Name is required"),
+  roomNumber: z.string().min(1, "Room Number is required"),
+  email: z.string().email("Email Address must be a valid email"),
+  comments: z.string().optional().or(z.literal("")),
+  // Checked against lib/shops.ts by the API route; one email and one Zalo queue row per shop.
+  shopIds: z.array(z.string().min(1)).min(1, "Please choose at least one tailor shop").max(20),
+  // Checked against lib/designStudio.ts by the API route.
+  design: z.object({ garment: z.string(), style: z.string(), color: z.string() }),
+});
+
+export type DesignRequestValues = z.infer<typeof designRequestSchema>;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ShopCard from "@/components/ShopCard";
+import DesignStudio from "@/components/DesignStudio";
 import { shops, shopTiers } from "@/lib/shops";
 
 export const metadata: Metadata = {
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 export default function TailorPage() {
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+      <DesignStudio />
+
       <header className="mb-8 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-dark">
           Tailoring in Hoi An

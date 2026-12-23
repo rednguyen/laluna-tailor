@@ -1,0 +1,34 @@
+{
+  "styles": [
+    "suit/single-breasted",
+    "suit/double-breasted",
+    "suit/three-piece",
+    "suit/tuxedo",
+    "shirt/classic-collar",
+    "shirt/mandarin-collar",
+    "shirt/short-sleeve",
+    "dress/a-line",
+    "dress/sheath",
+    "dress/wrap",
+    "dress/evening-gown",
+    "ao-dai/classic",
+    "ao-dai/boat-neck",
+    "ao-dai/lotus"
+  ],
+  "worn": [
+    "suit/single-breasted",
+    "suit/double-breasted",
+    "suit/three-piece",
+    "suit/tuxedo",
+    "shirt/classic-collar",
+    "shirt/mandarin-collar",
+    "shirt/short-sleeve",
+    "dress/a-line",
+    "dress/sheath",
+    "dress/wrap",
+    "dress/evening-gown",
+    "ao-dai/classic",
+    "ao-dai/boat-neck",
+    "ao-dai/lotus"
+  ]
+}

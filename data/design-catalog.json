@@ -1,0 +1,511 @@
+{
+  "garments": [
+    {
+      "id": "suit",
+      "name": "Suit",
+      "styles": [
+        {
+          "id": "single-breasted",
+          "name": "Single-Breasted",
+          "prompt": "a classic single-breasted two-button suit with notch lapels, the jacket buttoned, with matching straight-leg trousers below it, worn over a black shirt and a black tie",
+          "worn": {
+            "color": "navy",
+            "model": "a man in his thirties with short dark hair",
+            "outfit": "a navy single-breasted two-button suit with notch lapels, jacket buttoned, a crisp white shirt, a burgundy silk tie and dark brown leather shoes"
+          }
+        },
+        {
+          "id": "double-breasted",
+          "name": "Double-Breasted",
+          "prompt": "a double-breasted six-button suit with wide peak lapels, the jacket buttoned, with matching straight-leg trousers below it, worn over a black shirt and a black tie",
+          "worn": {
+            "color": "charcoal",
+            "model": "a man in his forties with short greying hair and a neatly trimmed beard",
+            "outfit": "a charcoal double-breasted six-button suit with peak lapels, jacket buttoned, a light blue shirt, a navy tie and black leather shoes"
+          }
+        },
+        {
+          "id": "three-piece",
+          "name": "Three-Piece",
+          "prompt": "a three-piece suit: single-breasted notch-lapel jacket left open to show a matching buttoned waistcoat, with matching straight-leg trousers below it, worn over a black shirt and a black tie",
+          "worn": {
+            "color": "beige",
+            "model": "a man of African descent in his thirties with close-cropped hair",
+            "outfit": "a beige three-piece suit: a notch-lapel jacket worn open over a matching buttoned waistcoat, a white shirt, a brown knit tie and brown suede shoes"
+          }
+        },
+        {
+          "id": "tuxedo",
+          "name": "Tuxedo",
+          "prompt": "a one-button tuxedo with glossy satin shawl lapels, with matching trousers with a satin side stripe below it, worn over a black shirt and a black bow tie",
+          "worn": {
+            "color": "black",
+            "model": "a Vietnamese man in his late twenties with neatly styled short hair",
+            "outfit": "a black one-button tuxedo with satin shawl lapels, a white dress shirt, a black bow tie and black patent shoes"
+          }
+        }
+      ],
+      "colors": [
+        {
+          "id": "navy",
+          "name": "Navy",
+          "hex": "#1f2a44"
+        },
+        {
+          "id": "charcoal",
+          "name": "Charcoal",
+          "hex": "#3a434b"
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#17171a"
+        },
+        {
+          "id": "grey",
+          "name": "Light Grey",
+          "hex": "#9a9da3"
+        },
+        {
+          "id": "beige",
+          "name": "Beige",
+          "hex": "#c9b48e"
+        },
+        {
+          "id": "sky",
+          "name": "Sky Blue",
+          "hex": "#8fa9c9"
+        },
+        {
+          "id": "olive",
+          "name": "Olive",
+          "hex": "#5b6340"
+        },
+        {
+          "id": "burgundy",
+          "name": "Burgundy",
+          "hex": "#6b1f2a"
+        },
+        {
+          "id": "cream",
+          "name": "Cream",
+          "hex": "#eee5d0"
+        },
+        {
+          "id": "brown",
+          "name": "Brown",
+          "hex": "#5a3e2b"
+        },
+        {
+          "id": "tan",
+          "name": "Tan",
+          "hex": "#a9805a"
+        },
+        {
+          "id": "forest",
+          "name": "Forest Green",
+          "hex": "#2f4a3a"
+        },
+        {
+          "id": "royal-blue",
+          "name": "Royal Blue",
+          "hex": "#2c4a9a"
+        },
+        {
+          "id": "slate",
+          "name": "Slate Blue",
+          "hex": "#4a6178"
+        },
+        {
+          "id": "plum",
+          "name": "Plum",
+          "hex": "#4b2a45"
+        },
+        {
+          "id": "ivory",
+          "name": "Ivory",
+          "hex": "#f4f1ea"
+        }
+      ],
+      "defaultColor": "navy"
+    },
+    {
+      "id": "shirt",
+      "name": "Shirt",
+      "styles": [
+        {
+          "id": "classic-collar",
+          "name": "Classic Collar",
+          "prompt": "a long-sleeve button-down dress shirt with a classic point collar, buttoned cuffs and one chest pocket, fully buttoned with white buttons, untucked",
+          "worn": {
+            "color": "light-blue",
+            "model": "a man in his thirties with light brown hair",
+            "outfit": "a light blue long-sleeve cotton dress shirt with a point collar and the top button open, tucked into charcoal tailored trousers, with a brown belt and brown shoes"
+          }
+        },
+        {
+          "id": "mandarin-collar",
+          "name": "Mandarin Collar",
+          "prompt": "a long-sleeve button-down shirt with a short standing mandarin collar and buttoned cuffs, fully buttoned, untucked",
+          "worn": {
+            "color": "white",
+            "model": "a Vietnamese man in his thirties",
+            "outfit": "a white long-sleeve cotton shirt with a short standing mandarin collar, worn untucked over navy linen trousers, with tan loafers"
+          }
+        },
+        {
+          "id": "short-sleeve",
+          "name": "Short Sleeve",
+          "prompt": "a short-sleeve button-down shirt with a classic point collar and one chest pocket, fully buttoned, untucked",
+          "worn": {
+            "color": "sage",
+            "model": "a man of South Asian descent in his late twenties",
+            "outfit": "a sage green short-sleeve cotton shirt with a point collar and a chest pocket, worn untucked over beige chinos, with white sneakers"
+          }
+        }
+      ],
+      "colors": [
+        {
+          "id": "white",
+          "name": "White",
+          "hex": "#f6f4ef"
+        },
+        {
+          "id": "light-blue",
+          "name": "Light Blue",
+          "hex": "#bcd3ea"
+        },
+        {
+          "id": "pink",
+          "name": "Pink",
+          "hex": "#f0c9cf"
+        },
+        {
+          "id": "sage",
+          "name": "Sage",
+          "hex": "#a9b9a0"
+        },
+        {
+          "id": "lavender",
+          "name": "Lavender",
+          "hex": "#c9bde0"
+        },
+        {
+          "id": "navy",
+          "name": "Navy",
+          "hex": "#1f2a44"
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#17171a"
+        },
+        {
+          "id": "grey",
+          "name": "Grey",
+          "hex": "#9a9da3"
+        },
+        {
+          "id": "charcoal",
+          "name": "Charcoal",
+          "hex": "#3a434b"
+        },
+        {
+          "id": "beige",
+          "name": "Beige",
+          "hex": "#d8c7a6"
+        },
+        {
+          "id": "mint",
+          "name": "Mint",
+          "hex": "#bfe3d0"
+        },
+        {
+          "id": "yellow",
+          "name": "Pale Yellow",
+          "hex": "#f2e2a0"
+        },
+        {
+          "id": "coral",
+          "name": "Coral",
+          "hex": "#ef9a8a"
+        },
+        {
+          "id": "olive",
+          "name": "Olive",
+          "hex": "#6b7350"
+        },
+        {
+          "id": "burgundy",
+          "name": "Burgundy",
+          "hex": "#6b1f2a"
+        }
+      ],
+      "defaultColor": "white"
+    },
+    {
+      "id": "dress",
+      "name": "Dress",
+      "styles": [
+        {
+          "id": "a-line",
+          "name": "A-Line",
+          "prompt": "a sleeveless knee-length A-line dress with a fitted bodice, a defined waist and a softly flared skirt",
+          "worn": {
+            "color": "red",
+            "model": "a woman in her late twenties with shoulder-length brown hair",
+            "outfit": "a red sleeveless knee-length A-line crepe dress with a fitted bodice and softly flared skirt, with nude heels"
+          }
+        },
+        {
+          "id": "sheath",
+          "name": "Sheath",
+          "prompt": "a fitted knee-length sheath dress with short cap sleeves, a round neckline and a slim self-fabric belt at the waist",
+          "worn": {
+            "color": "emerald",
+            "model": "a woman of African descent in her thirties with her hair in a low bun",
+            "outfit": "an emerald green fitted knee-length sheath dress with cap sleeves and a slim self-fabric belt, with black pumps"
+          }
+        },
+        {
+          "id": "wrap",
+          "name": "Wrap",
+          "prompt": "a midi wrap dress with a smooth, lightly structured bodice, a crossover V-neckline, three-quarter sleeves and a fabric tie bow at the side of the waist",
+          "worn": {
+            "color": "blush",
+            "model": "a woman in her thirties with blonde hair tied back",
+            "outfit": "a blush pink midi wrap dress with a crossover V-neckline, three-quarter sleeves and a fabric tie at the waist, with nude heels"
+          }
+        },
+        {
+          "id": "evening-gown",
+          "name": "Evening Gown",
+          "standalone": true,
+          "prompt": "a floor-length strapless evening gown with a sweetheart neckline, a fitted bodice and a long flowing skirt",
+          "worn": {
+            "color": "royal-blue",
+            "model": "an East Asian woman in her late twenties with an elegant updo",
+            "outfit": "a royal blue floor-length strapless evening gown with a sweetheart neckline and a long flowing skirt, with small drop earrings"
+          }
+        }
+      ],
+      "colors": [
+        {
+          "id": "red",
+          "name": "Red",
+          "hex": "#b3202c"
+        },
+        {
+          "id": "emerald",
+          "name": "Emerald",
+          "hex": "#1f6b4f"
+        },
+        {
+          "id": "royal-blue",
+          "name": "Royal Blue",
+          "hex": "#2348a8"
+        },
+        {
+          "id": "blush",
+          "name": "Blush",
+          "hex": "#e8b4b8"
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#17171a"
+        },
+        {
+          "id": "champagne",
+          "name": "Champagne",
+          "hex": "#e6d3a3"
+        },
+        {
+          "id": "lavender",
+          "name": "Lavender",
+          "hex": "#b9a6d6"
+        },
+        {
+          "id": "navy",
+          "name": "Navy",
+          "hex": "#1f2a44"
+        },
+        {
+          "id": "ivory",
+          "name": "Ivory",
+          "hex": "#f6f2e7"
+        },
+        {
+          "id": "wine",
+          "name": "Wine",
+          "hex": "#6e1f33"
+        },
+        {
+          "id": "coral",
+          "name": "Coral",
+          "hex": "#ee7b6b"
+        },
+        {
+          "id": "dusty-rose",
+          "name": "Dusty Rose",
+          "hex": "#c98b8f"
+        },
+        {
+          "id": "fuchsia",
+          "name": "Fuchsia",
+          "hex": "#c2307a"
+        },
+        {
+          "id": "gold",
+          "name": "Gold",
+          "hex": "#d4a636"
+        },
+        {
+          "id": "burnt-orange",
+          "name": "Burnt Orange",
+          "hex": "#c8622b"
+        },
+        {
+          "id": "teal",
+          "name": "Teal",
+          "hex": "#1f7f86"
+        },
+        {
+          "id": "sky",
+          "name": "Sky Blue",
+          "hex": "#9fc3e6"
+        },
+        {
+          "id": "mint",
+          "name": "Mint",
+          "hex": "#a8dcc5"
+        }
+      ],
+      "defaultColor": "red"
+    },
+    {
+      "id": "ao-dai",
+      "name": "Áo Dài",
+      "styles": [
+        {
+          "id": "classic",
+          "name": "Classic",
+          "prompt": "a traditional Vietnamese ao dai: a long silk tunic with a high mandarin collar, a diagonal closure of small fabric-covered buttons (same white fabric) from the collar to the right underarm, long fitted sleeves, and front and back panels split from the waist down to the ankles, over matching wide-leg silk trousers",
+          "worn": {
+            "color": "red",
+            "model": "a Vietnamese woman in her late twenties with her hair tied back",
+            "outfit": "a red silk traditional ao dai with a high mandarin collar, a diagonal closure of small fabric-covered buttons, long fitted sleeves, and front and back panels split at the sides from the waist and reaching all the way down to the ankles, over matching red wide-leg silk trousers, with simple nude flat sandals"
+          }
+        },
+        {
+          "id": "boat-neck",
+          "name": "Boat Neck",
+          "prompt": "a modern Vietnamese ao dai: a long silk tunic with a wide boat neckline and no collar, long fitted sleeves, and front and back panels split at the sides from the waist down to the ankles; the front panel hangs straight down the centre, not crossing or flaring, over matching wide-leg silk trousers",
+          "worn": {
+            "color": "turquoise",
+            "model": "a Vietnamese woman in her early thirties with long straight black hair",
+            "outfit": "a turquoise silk ao dai with a wide boat neckline and no collar, long fitted sleeves, and front and back panels split at the sides from the waist and reaching all the way down to the ankles, over white wide-leg silk trousers, with simple nude flat sandals"
+          }
+        },
+        {
+          "id": "lotus",
+          "name": "Lotus Embroidered",
+          "prompt": "a traditional Vietnamese ao dai: a long silk tunic with a high mandarin collar, long fitted sleeves, and front and back panels split from the waist down to the ankles, with tone-on-tone lotus flowers embroidered in the same fabric colour on the front panel, over matching wide-leg silk trousers",
+          "worn": {
+            "color": "silk-white",
+            "model": "a Vietnamese woman in her twenties with her hair in a soft low bun",
+            "outfit": "an ivory white silk ao dai with a high mandarin collar, tone-on-tone lotus flowers embroidered on the front panel, long fitted sleeves, and front and back panels split at the sides from the waist and reaching all the way down to the ankles, over matching ivory wide-leg silk trousers, with simple nude flat sandals"
+          }
+        }
+      ],
+      "colors": [
+        {
+          "id": "red",
+          "name": "Red",
+          "hex": "#b3202c"
+        },
+        {
+          "id": "gold",
+          "name": "Gold",
+          "hex": "#e2b33c"
+        },
+        {
+          "id": "silk-white",
+          "name": "Silk White",
+          "hex": "#f6f2e7"
+        },
+        {
+          "id": "pink",
+          "name": "Pink",
+          "hex": "#e58fa8"
+        },
+        {
+          "id": "turquoise",
+          "name": "Turquoise",
+          "hex": "#2fa3a6"
+        },
+        {
+          "id": "purple",
+          "name": "Purple",
+          "hex": "#6e3b8c"
+        },
+        {
+          "id": "navy",
+          "name": "Navy",
+          "hex": "#1f2a44"
+        },
+        {
+          "id": "wine",
+          "name": "Wine",
+          "hex": "#6e1f33"
+        },
+        {
+          "id": "orange",
+          "name": "Orange",
+          "hex": "#e07a2e"
+        },
+        {
+          "id": "light-yellow",
+          "name": "Light Yellow",
+          "hex": "#f3e3a0"
+        },
+        {
+          "id": "royal-blue",
+          "name": "Royal Blue",
+          "hex": "#2348a8"
+        },
+        {
+          "id": "sky",
+          "name": "Sky Blue",
+          "hex": "#9fc3e6"
+        },
+        {
+          "id": "emerald",
+          "name": "Emerald",
+          "hex": "#1f6b4f"
+        },
+        {
+          "id": "mint",
+          "name": "Mint",
+          "hex": "#a8dcc5"
+        },
+        {
+          "id": "lavender",
+          "name": "Lavender",
+          "hex": "#b9a6d6"
+        },
+        {
+          "id": "champagne",
+          "name": "Champagne",
+          "hex": "#e6d3a3"
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#17171a"
+        }
+      ],
+      "defaultColor": "red"
+    }
+  ]
+}

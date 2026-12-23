@@ -92,6 +92,73 @@ export async function sendTailorBookingEmail(args: SendTailorBookingEmailArgs) {
   });
 }
 
+type SendDesignRequestEmailsArgs = {
+  /** One email per shop, each naming only that shop. */
+  shopNames: string[];
+  firstName: string;
+  lastName: string;
+  roomNumber: string;
+  email: string;
+  comments?: string;
+  designLabel: string;
+  designImageUrl: string;
+  /** Link back to the tailor page, to book a fitting later. */
+  tailorPageUrl: string;
+};
+
+function buildDesignRequestEmailHtml(args: SendDesignRequestEmailsArgs, shopName: string): string {
+  return `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #1f2937;">
+      <h1 style="color: #0f4c81;">Laluna Hoi An Riverside Hotel &amp; Spa</h1>
+      <p>Dear ${args.firstName} ${args.lastName},</p>
+      <p>Thank you for sending your design to <strong>${shopName}</strong>! Here is what they received:</p>
+      <div style="background: #fdf8f0; border-radius: 8px; padding: 16px 20px; margin: 20px 0; text-align: center;">
+        <p style="margin: 0 0 8px; font-size: 14px; color: #6b7280;">Your design</p>
+        <img src="${args.designImageUrl}" alt="${args.designLabel}" width="240" style="display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 6px;" />
+        <p style="margin: 8px 0 0; font-weight: bold; color: #0f4c81;">${args.designLabel}</p>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tbody>
+          <tr><td style="padding: 4px 0; color: #6b7280;">Shop</td><td style="padding: 4px 0;">${shopName}</td></tr>
+          <tr><td style="padding: 4px 0; color: #6b7280;">Room Number</td><td style="padding: 4px 0;">${args.roomNumber}</td></tr>
+          <tr><td style="padding: 4px 0; color: #6b7280;">Comments</td><td style="padding: 4px 0;">${args.comments || "-"}</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 24px;">The shop will take a look at your design. When you're ready, you can book a fitting from our <a href="${args.tailorPageUrl}" style="color: #0f4c81;">tailor page</a>.</p>
+      <p>We hope you enjoy your stay!</p>
+      <p style="color: #6b7280; font-size: 12px; margin-top: 32px;">Laluna Hoi An Riverside Hotel &amp; Spa</p>
+    </div>
+  `;
+}
+
+/**
+ * One confirmation email per shop the design was sent to, in a single Resend batch: either
+ * every email is accepted or none is, so a failure never leaves the guest with half of them.
+ */
+export async function sendDesignRequestEmails(args: SendDesignRequestEmailsArgs) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.FROM_EMAIL;
+  const hotelEmail = process.env.HOTEL_EMAIL;
+
+  if (!apiKey || !fromEmail) {
+    throw new Error("Missing email configuration: RESEND_API_KEY and FROM_EMAIL must be set.");
+  }
+
+  const { error } = await new Resend(apiKey).batch.send(
+    args.shopNames.map((shopName) => ({
+      from: fromEmail,
+      to: args.email,
+      cc: hotelEmail,
+      subject: `Your Design Has Been Sent to ${shopName}`,
+      html: buildDesignRequestEmailHtml(args, shopName),
+    }))
+  );
+
+  if (error) {
+    throw new Error(`Failed to send design emails: ${error.message}`);
+  }
+}
+
 function buildComboBookingEmailHtml(args: SendComboBookingEmailArgs): string {
   const appointment = formatAppointmentTime(args.appointmentTime);
 

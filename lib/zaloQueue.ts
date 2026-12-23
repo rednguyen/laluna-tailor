@@ -75,6 +75,26 @@ export async function queueTailorBookingNotification(args: QueueTailorBookingArg
   await insertQueueRow(tailorBookingKind(args.shopId), { ...args });
 }
 
+type QueueDesignRequestArgs = {
+  shopId: string;
+  shopName: string;
+  firstName: string;
+  lastName: string;
+  roomNumber: string;
+  email: string;
+  comments?: string;
+  designLabel: string;
+  designImageUrl: string;
+};
+
+/**
+ * A Design Studio design sent to one shop (no appointment). Same kind as that shop's bookings,
+ * so it reaches the same Zalo group; `type: "design"` tells the bot to use its design message.
+ */
+export async function queueDesignRequestNotification(args: QueueDesignRequestArgs) {
+  await insertQueueRow(tailorBookingKind(args.shopId), { type: "design", ...args });
+}
+
 export async function queueComboBookingNotification(args: QueueComboBookingArgs) {
   await insertQueueRow(ZALO_KIND_COMBO_BOOKING, { ...args });
 }

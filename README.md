@@ -7,13 +7,88 @@ guests choose between service categories:
 - **`/tailor`** — 5 tailor shops recommended by the hotel, grouped in 3 tiers (see
   [Shops and tiers](#shops-and-tiers)). Guests can view shop info and **Book Now** to request
   an appointment: they get a confirmation email (hotel CC'd) and the shop's staff get a Zalo
-  message through the LalunaZaloChatBot queue.
+  message through the LalunaZaloChatBot queue. At the top of the page, the
+  [Design Studio](#design-studio) lets guests design a suit, shirt, dress or áo dài and send it
+  to one or more shops as a reference (no appointment).
 - **`/combo-package`** — combo packages (Spa + Dining, Tours + Dining, Spa + Tours + Dining).
   `/combo-package/spa-dining` lets guests pick dishes and a spa treatment and send a booking
   request (confirmation email; see the note on Zalo below).
 
 This app keeps no database of its own. The shared header (hotel branding) and the Hoi An
 riverside photo at the bottom of each page live in the root layout, so they appear on every route automatically.
+
+## Design Studio
+
+The top of `/tailor` is the **Design Studio** ([components/DesignStudio.tsx](components/DesignStudio.tsx)).
+Guests pick a garment (Suit, Shirt, Dress, Áo Dài: the tab order is the order in the catalog), a
+style and a colour, see it as a photo, then **Send this design to a tailor**: a form
+([components/DesignRequestModal.tsx](components/DesignRequestModal.tsx)) where they tick **one or
+more shops** and give their name, room, email and comments. **No appointment**: the design is a
+reference for the shops to look at; the guest books a fitting separately with **Book Now**.
+**Save image** opens the PNG.
+
+- **Catalog** (garments, styles, colours, and each style's AI prompt):
+  [data/design-catalog.json](data/design-catalog.json). Don't rename an `id` once it's live (emailed
+  image links use them); change the `name` instead.
+  - `defaultColor`: the colour a garment opens on (navy suit, white shirt, red dress, red áo dài).
+  - Swatches are **sorted automatically** in [lib/designStudio.ts](lib/designStudio.ts) (whites and
+    greys light to dark, then around the colour wheel), so the order in the JSON doesn't matter.
+  - `standalone: true` on a style means its name already says what it is ("Evening Gown"), so the
+    label doesn't add the garment ("Red Evening Gown", not "Red Evening Gown Dress").
+- **Photos**: AI-generated **once per style** (Gemini, white fabric on a green screen), then tinted to
+  every colour by [scripts/design-images.mjs](scripts/design-images.mjs). The site never calls Gemini.
+  - Untouched originals: [design-assets/](design-assets/) (keep them: re-tinting needs no API).
+  - Tinted pictures: `public/designs/<garment>/<style>/<color>.jpg`; which styles have photos is listed
+    in `data/design-photos.json` (written by the script).
+  - A style without photos falls back to a simple drawing ([lib/garmentSvg.ts](lib/garmentSvg.ts)).
+  - **Black parts never take the colour** (tinting multiplies, and black × anything = black). That's on
+    purpose for the suits' black shirt and tie, but it means anything else the AI draws black (buttons,
+    tags, the tuxedo's satin lapels) stays black on every colour: regenerate with a prompt that says so.
+  - The shared prompt rules (camera, lighting, green screen, "no labels or tags") and each garment's
+    fabric and sheen are at the top of the script (`buildPrompt`, `FABRIC`).
+  - The page preloads every colour of the current style, so switching colours doesn't blink; the
+    photos are served as-is (no Next.js resizing) so the preloaded files are the ones shown.
+  - Under the picture: "Illustration only: your tailor will show you real fabrics." Keep it: the
+    colours are close, not exact, and the shop works from real fabric.
+- **"See it worn"**: each style also has one photo of a model wearing it, in one colour (the style's
+  `worn` entry in the catalog: colour, model, outfit). The preview's **Your colour / See it worn**
+  toggle switches between them. These can't be tinted, so the colour picker always uses the mannequin.
+  Files: `design-assets/worn/` (originals) and `public/designs/<garment>/<style>/worn.jpg`.
+- **Images for emails / Zalo**: `/api/design-image?garment=…&style=…&color=…` returns a 600 × 800 PNG
+  (photo + name + colour), cached by Vercel's CDN. Nothing is stored per guest.
+- **Where the design goes** (`POST /api/design-request`, [app/api/design-request/route.ts](app/api/design-request/route.ts)),
+  for each ticked shop:
+  - **One confirmation email per shop** to the guest (hotel CC'd), with the picture and a link back
+    to `/tailor`. They go out in a single Resend batch: all of them or none (then the guest sees an
+    error and nothing is queued).
+  - **One `zalo_queue` row per shop**, with that shop's usual kind (`tailor-bebe`, …), so it goes to
+    the same Zalo group as its bookings: **no extra `zalo_kinds` rows**. `data` has
+    `"type": "design"`, `designLabel` and `designImageUrl`, and no `appointmentTime`. Each shop is
+    queued separately, so one failing (logged only) doesn't stop the others.
+  - The bot sends the shop's group a `👗 Thiết kế tham khảo` message, then the picture as a file
+    (it downloads the PNG from `designImageUrl`; if it can't, it puts the link in the message). The
+    link only works from the live site, so a design sent from `localhost` gets the link, not the
+    picture.
+
+### Adding or changing styles and colours
+
+Needs `GEMINI_API_KEY` in `.env.local` (from https://aistudio.google.com, on a project with billing:
+image output isn't on the free tier). **Only on your PC**: the site never uses it, so don't add it to
+Vercel. Optional `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-image`).
+
+**Cost**: about **$0.10 per generated image** (2K). A new style = 2 images (mannequin + worn) ≈ $0.20;
+a new colour = $0 (tinting only). Building everything (Dec 2026) took 50 images, about $4.50, including
+retries. Check charges at https://console.cloud.google.com/billing → Reports (a few hours' delay).
+
+| To… | Do this |
+| --- | --- |
+| Add a **colour** | Add it to the garment's `colors` in `data/design-catalog.json`, then `npm run design-images -- tint` (free, no API). |
+| Add a **style** | Add it to the garment's `styles` with a `prompt` (mannequin) and a `worn` entry (`color`, `model`, `outfit`), then `npm run design-images -- generate` and `npm run design-images -- worn` (each only makes the missing ones). |
+| Redo a **worn** photo | Edit the style's `worn` entry if needed, then `npm run design-images -- worn dress/wrap` (no argument: only the missing ones). |
+| Redo a photo you don't like | Edit its `prompt` if needed, then `npm run design-images -- generate suit/tuxedo` (any `garment/style`). |
+
+Look at the new pictures in `public/designs/` before committing; AI results vary, so regenerate any
+that look off.
 
 ## Shops and tiers
 
@@ -34,6 +109,9 @@ and card sizes are in `shopTiers` at the top of the same file.
 - **Next.js (App Router) + TypeScript + Tailwind**, deployed on Vercel.
 - **`/api/tailor-booking`** and **`/api/combo-booking`** — Route Handlers (Vercel serverless
   functions) that validate the form, send the confirmation email and queue the staff message.
+- **`/api/design-request`** — the Design Studio's "Send this design" form: one email and one queue
+  row per chosen shop (see [Design Studio](#design-studio)).
+- **`/api/design-image`** — draws a design's PNG from its ids, for emails and Zalo.
 - **[Resend](https://resend.com)** — transactional email.
 - **Supabase** — the LalunaZaloChatBot project's `zalo_queue` table. This app only inserts
   rows; the bot on the VPS sends them to Zalo.
@@ -158,7 +236,10 @@ The appointment is sent as `"YYYY-MM-DDTHH:mm"` (e.g. `2026-11-30T10:30`).
    npm run dev
    ```
    Open http://localhost:3000. To try it on a phone, open `http://<your PC's local IP>:3000`
-   on the same Wi-Fi.
+   on the same Wi-Fi (not a guest network). That IP must be listed in `allowedDevOrigins` in
+   [next.config.ts](next.config.ts) (currently `192.168.1.67`), or Next.js blocks the page's scripts
+   from the phone and buttons don't work. Find the IP with `ipconfig` → IPv4 Address. If the phone
+   can't connect at all, set your PC's Wi-Fi network to **Private** in Windows settings.
 
 Without the Resend values, bookings fail with "Could not send … email". Without the Supabase
 values (or the `zalo_kinds` rows), bookings still work and the queue error is only logged.
@@ -172,10 +253,14 @@ values (or the `zalo_kinds` rows), bookings still work and the queue error is on
 - **Shops** (name, address, logo, cover image, description/story): [lib/shops.ts](lib/shops.ts).
   Drop images into [public/shops/](public/shops/) (see its README). A new shop also needs a
   `zalo_kinds` row (see [Adding a tailor shop](#adding-a-tailor-shop)).
+- **Design Studio** (garments, styles, colours, photos): [data/design-catalog.json](data/design-catalog.json)
+  and `npm run design-images` (see [Design Studio](#design-studio)).
 - **Tailor booking form fields**: [lib/formFields.ts](lib/formFields.ts). This one file drives both
   the rendered form and the server-side validation — add, remove, reorder, or change
   required/optional there and both sides stay in sync. New fields also end up in the queue row's
-  `data`; the bot's message only shows the fields it knows.
+  `data`; the bot's message only shows the fields it knows. The Design Studio's design form
+  (`designRequestFormFields`, same file) reuses these fields minus the appointment, so a field
+  added here appears there too; its validation is `designRequestSchema`, kept in sync by hand.
 - **Appointment slots / opening hours**: [lib/appointment.ts](lib/appointment.ts).
 - **Combo packages, dining menu, spa menu**: [lib/comboPackages.ts](lib/comboPackages.ts),
   [lib/diningSpaCombos.ts](lib/diningSpaCombos.ts), [lib/diningMenu.ts](lib/diningMenu.ts),
