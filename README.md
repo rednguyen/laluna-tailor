@@ -65,8 +65,9 @@ reference for the shops to look at; the guest books a fitting separately with **
     the same Zalo group as its bookings: **no extra `zalo_kinds` rows**. `data` has
     `"type": "design"`, `designLabel` and `designImageUrl`, and no `appointmentTime`. Each shop is
     queued separately, so one failing (logged only) doesn't stop the others.
-  - The bot sends the shop's group a `👗 Thiết kế tham khảo` message, then the picture as a file
-    (it downloads the PNG from `designImageUrl`; if it can't, it puts the link in the message). The
+  - The bot sends the shop's group a `👗 Thiết kế tham khảo` message (name, room, **email**, design,
+    comments: the email is shown so the shop can reply; booking messages hide it), then the picture
+    as a photo (it downloads the PNG from `designImageUrl`; if it can't, it puts the link in the message). The
     link only works from the live site, so a design sent from `localhost` gets the link, not the
     picture.
 
