@@ -15,7 +15,7 @@ import { queueDesignRequestNotification } from "@/lib/zaloQueue";
 // (no appointment). One confirmation email per shop (sent together: all or none), then one Zalo
 // queue row per shop, so each shop's group gets its own message and the picture.
 // The "See it worn" photo, for the email and Zalo, but only in the guest's colour: a worn photo
-// in another colour (the tuxedo has only black) would mislead the shop.
+// in another colour (a style kept to its one photo) would mislead the shop.
 function wornImageUrl(design: ResolvedDesign, origin: string): string | undefined {
   const worn = wornPhoto(design);
   return worn && worn.color.id === design.color.id ? `${origin}${worn.src}` : undefined;

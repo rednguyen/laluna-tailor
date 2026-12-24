@@ -315,12 +315,14 @@ const WORN_KEEP = {
   // The brown knit tie on the beige suit, and the lit side of his neck above it: only a little
   // redder than the suit.
   "suit/three-piece": (x, y, L, a) => x > 740 && x < 890 && y > 420 && y < 800 && a > 9,
+  // The tuxedo's black bow tie, the same black as the jacket: it stays black on every colour.
+  "suit/tuxedo": (x, y) => ((x - 888) / 84) ** 2 + ((y - 576) / 46) ** 2 < 1,
 };
 const SKIN = ["Face", "Hair", "Left-arm", "Right-arm", "Left-leg", "Right-leg"];
 // A photo darker than this has too little light and shade to recolour.
 const MIN_WORN_LIGHTNESS = 8;
-// Kept to their one worn photo: the black tuxedo's satin lapels turn into grey blotches.
-const NO_WORN_COLOURS = new Set(["suit/tuxedo"]);
+// Styles kept to their one worn photo (none at the moment), e.g. if recolouring one looks wrong.
+const NO_WORN_COLOURS = new Set([]);
 
 const linear = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const gamma = (c) =>

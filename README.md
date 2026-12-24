@@ -63,8 +63,10 @@ reference for the shops to look at; the guest books a fitting separately with **
     dài's white trousers stay as they are) and kept off skin and hair. That mask is saved in
     `design-assets/worn-masks/` (white = garment, committed). Recolouring then repaints only the
     masked pixels, keeping the photo's light, shade and weave.
-  - **The tuxedo keeps its one photo**: black has too little light and shade, so its satin lapels
-    turn into grey blotches (`NO_WORN_COLOURS` in the script).
+  - **The tuxedo** is recoloured from a black photo, the hardest case: its satin lapels take the
+    suit's colour with their sheen, its black bow tie is kept black (`WORN_KEEP`), and the
+    lightest colours (ivory, cream) look a little flatter than the rest. A style can be kept to
+    its one photo by listing it in `NO_WORN_COLOURS` in the script.
   - Not perfect: the rest of the outfit keeps its original colours (shoes, trousers under a shirt),
     very dark colours look a little flat, and where cloth and skin are the same colour (the blush wrap
     dress's V-neck) the edge follows the model's outline, which is slightly wavy close up.
@@ -84,7 +86,7 @@ reference for the shops to look at; the guest books a fitting separately with **
   - The bot sends the shop's group a `👗 Thiết kế tham khảo` message (name, room, **email**, design,
     comments: the email is shown so the shop can reply; booking messages hide it), then two photos:
     the "Your colour" PNG from `designImageUrl` and the "See it worn" photo from
-    `designWornImageUrl` (left out for the tuxedo, which has only black). A picture it can't
+    `designWornImageUrl` (left out if the style has no worn photo in that colour). A picture it can't
     download goes in the message as a link. The links only work from the live site, so a design
     sent from `localhost` gets links, not pictures.
 

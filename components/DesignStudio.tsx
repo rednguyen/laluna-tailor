@@ -88,6 +88,26 @@ export default function DesignStudio() {
       <div className="mt-5 grid gap-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] sm:items-start">
         {/* Preview */}
         <div className="mx-auto flex w-full max-w-xs flex-col items-center sm:max-w-none">
+          {/* Above the picture, not on it, so it never covers the top of a tall garment. */}
+          {worn && (
+            <div role="group" aria-label="Picture" className="mb-2 flex justify-center">
+              <div className="flex rounded-full bg-white p-0.5 text-xs font-semibold shadow-sm ring-1 ring-brand-tint">
+                {(["mannequin", "worn"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={view === v}
+                    onClick={() => setView(v)}
+                    className={`rounded-full px-3 py-1 transition-colors duration-150 ${
+                      view === v ? "bg-brand-contrast text-white" : "text-gray-700 hover:text-brand-dark"
+                    }`}
+                  >
+                    {v === "mannequin" ? "Your colour" : "See it worn"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="relative w-full overflow-hidden rounded-2xl bg-brand-50 ring-1 ring-brand-tint">
             {showWorn ? (
               <Image
@@ -103,29 +123,6 @@ export default function DesignStudio() {
               <GarmentPreview design={resolved} sizes="(min-width: 640px) 320px, 80vw" />
             )}
 
-            {worn && (
-              <div
-                role="group"
-                aria-label="Picture"
-                className="absolute inset-x-0 top-2 flex justify-center"
-              >
-                <div className="flex rounded-full bg-white/90 p-0.5 text-xs font-semibold shadow ring-1 ring-black/5 backdrop-blur">
-                  {(["mannequin", "worn"] as const).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      aria-pressed={view === v}
-                      onClick={() => setView(v)}
-                      className={`rounded-full px-3 py-1 transition-colors duration-150 ${
-                        view === v ? "bg-brand-contrast text-white" : "text-gray-700 hover:text-brand-dark"
-                      }`}
-                    >
-                      {v === "mannequin" ? "Your colour" : "See it worn"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           <p className="mt-2 text-center text-sm font-semibold text-brand-contrast" aria-live="polite">
