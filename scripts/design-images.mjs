@@ -315,9 +315,23 @@ const WORN_KEEP = {
   // The brown knit tie on the beige suit, and the lit side of his neck above it: only a little
   // redder than the suit.
   "suit/three-piece": (x, y, L, a) => x > 740 && x < 890 && y > 420 && y < 800 && a > 9,
-  // The tuxedo's black bow tie, the same black as the jacket: it stays black on every colour.
-  "suit/tuxedo": (x, y) => ((x - 888) / 84) ** 2 + ((y - 576) / 46) ** 2 < 1,
+  // The tuxedo's black bow tie and satin lapels (collar), the same black as the jacket: they stay
+  // black on every colour, as in the "Your colour" picture.
+  "suit/tuxedo": (x, y) =>
+    ((x - 888) / 84) ** 2 + ((y - 576) / 46) ** 2 < 1 || TUXEDO_LAPELS.some((p) => inPolygon(x, y, p)),
 };
+const TUXEDO_LAPELS = [
+  [[699, 578], [710, 541], [750, 526], [761, 495], [782, 535], [812, 605], [852, 690], [892, 780], [920, 870], [933, 950], [895, 907], [834, 812], [764, 692]],
+  [[920, 528], [933, 568], [938, 645], [938, 730], [934, 830], [933, 950], [970, 907], [1000, 852], [1023, 746], [1045, 646], [1070, 608], [1012, 582], [950, 550]],
+];
+function inPolygon(x, y, points) {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const [xi, yi] = points[i], [xj, yj] = points[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 const SKIN = ["Face", "Hair", "Left-arm", "Right-arm", "Left-leg", "Right-leg"];
 // A photo darker than this has too little light and shade to recolour.
 const MIN_WORN_LIGHTNESS = 8;

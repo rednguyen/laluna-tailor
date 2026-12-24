@@ -63,8 +63,9 @@ reference for the shops to look at; the guest books a fitting separately with **
     dài's white trousers stay as they are) and kept off skin and hair. That mask is saved in
     `design-assets/worn-masks/` (white = garment, committed). Recolouring then repaints only the
     masked pixels, keeping the photo's light, shade and weave.
-  - **The tuxedo** is recoloured from a black photo, the hardest case: its satin lapels take the
-    suit's colour with their sheen, its black bow tie is kept black (`WORN_KEEP`), and the
+  - **The tuxedo** is recoloured from a black photo, the hardest case: its black satin lapels,
+    collar and bow tie are kept black, as in the "Your colour" picture (`WORN_KEEP` with the
+    lapel outline `TUXEDO_LAPELS`, in that photo's pixels), and the
     lightest colours (ivory, cream) look a little flatter than the rest. A style can be kept to
     its one photo by listing it in `NO_WORN_COLOURS` in the script.
   - Not perfect: the rest of the outfit keeps its original colours (shoes, trousers under a shirt),
