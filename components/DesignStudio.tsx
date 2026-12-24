@@ -36,7 +36,7 @@ export default function DesignStudio() {
   useEffect(() => {
     const sources = garment.colors
       .map((color) => designPhotoPath({ garment, style, color }))
-      .concat(wornPhoto({ garment, style, color: garment.colors[0] })?.src ?? null);
+      .concat(garment.colors.map((color) => wornPhoto({ garment, style, color })?.src ?? null));
     for (const src of sources) {
       if (src) new window.Image().src = src;
     }

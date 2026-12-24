@@ -1,13 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { designRequestSchema } from "@/lib/formFields";
 import { shops } from "@/lib/shops";
-import { designImagePath, designLabel, resolveDesign } from "@/lib/designStudio";
+import {
+  designImagePath,
+  designLabel,
+  resolveDesign,
+  wornPhoto,
+  type ResolvedDesign,
+} from "@/lib/designStudio";
 import { sendDesignRequestEmails } from "@/lib/email";
 import { queueDesignRequestNotification } from "@/lib/zaloQueue";
 
 // POST /api/design-request: a Design Studio design sent to one or more shops, as a reference
 // (no appointment). One confirmation email per shop (sent together: all or none), then one Zalo
 // queue row per shop, so each shop's group gets its own message and the picture.
+// The "See it worn" photo, for the email and Zalo, but only in the guest's colour: a worn photo
+// in another colour (the tuxedo has only black) would mislead the shop.
+function wornImageUrl(design: ResolvedDesign, origin: string): string | undefined {
+  const worn = wornPhoto(design);
+  return worn && worn.color.id === design.color.id ? `${origin}${worn.src}` : undefined;
+}
+
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {
@@ -49,6 +62,7 @@ export async function POST(request: NextRequest) {
     designLabel: designLabel(design),
     // Absolute, so it works from an inbox or Zalo (on localhost it only works on this PC).
     designImageUrl: `${request.nextUrl.origin}${designImagePath(data.design)}`,
+    designWornImageUrl: wornImageUrl(design, request.nextUrl.origin),
   };
 
   try {

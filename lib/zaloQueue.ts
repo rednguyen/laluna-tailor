@@ -85,6 +85,8 @@ type QueueDesignRequestArgs = {
   comments?: string;
   designLabel: string;
   designImageUrl: string;
+  /** The model photo in the same colour ("See it worn"), if the style has one in that colour. */
+  designWornImageUrl?: string;
 };
 
 /**

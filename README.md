@@ -52,24 +52,41 @@ reference for the shops to look at; the guest books a fitting separately with **
     colours are close, not exact, and the shop works from real fabric.
 - **"See it worn"**: each style also has one photo of a model wearing it, in one colour (the style's
   `worn` entry in the catalog: colour, model, outfit). The preview's **Your colour / See it worn**
-  toggle switches between them. These can't be tinted, so the colour picker always uses the mannequin.
-  Files: `design-assets/worn/` (originals) and `public/designs/<garment>/<style>/worn.jpg`.
+  toggle switches between them. Files: `design-assets/worn/` (originals) and
+  `public/designs/<garment>/<style>/worn.jpg`.
+  - **Every colour, without Gemini**: each worn photo is also recoloured into the garment's other
+    colours (`worn-<color>.jpg` beside it, about 35 KB each), so "See it worn" follows the colour
+    picker. Which ones exist is listed under `wornColors` in `data/design-photos.json`; a colour
+    without one shows `worn.jpg` with "Worn photo shown in …".
+  - How: a free clothing-segmentation model that runs on your PC (no API, no cost) finds the
+    garment; the outline is trimmed to the garment's own colour (so a suit's shirt and tie or an áo
+    dài's white trousers stay as they are) and kept off skin and hair. That mask is saved in
+    `design-assets/worn-masks/` (white = garment, committed). Recolouring then repaints only the
+    masked pixels, keeping the photo's light, shade and weave.
+  - **The tuxedo keeps its one photo**: black has too little light and shade, so its satin lapels
+    turn into grey blotches (`NO_WORN_COLOURS` in the script).
+  - Not perfect: the rest of the outfit keeps its original colours (shoes, trousers under a shirt),
+    very dark colours look a little flat, and where cloth and skin are the same colour (the blush wrap
+    dress's V-neck) the edge follows the model's outline, which is slightly wavy close up.
 - **Images for emails / Zalo**: `/api/design-image?garment=…&style=…&color=…` returns a 600 × 800 PNG
   (photo + name + colour), cached by Vercel's CDN. Nothing is stored per guest.
 - **Where the design goes** (`POST /api/design-request`, [app/api/design-request/route.ts](app/api/design-request/route.ts)),
   for each ticked shop:
-  - **One confirmation email per shop** to the guest (hotel CC'd), with the picture and a link back
-    to `/tailor`. They go out in a single Resend batch: all of them or none (then the guest sees an
+  - **One confirmation email per shop** to the guest (hotel CC'd), with the picture (and the "See
+    it worn" photo beside it, labelled "Your colour" / "Worn", when there's one in that colour) and
+    a link back to `/tailor`. They go out in a single Resend batch: all of them or none (then the guest sees an
     error and nothing is queued).
   - **One `zalo_queue` row per shop**, with that shop's usual kind (`tailor-bebe`, …), so it goes to
     the same Zalo group as its bookings: **no extra `zalo_kinds` rows**. `data` has
-    `"type": "design"`, `designLabel` and `designImageUrl`, and no `appointmentTime`. Each shop is
+    `"type": "design"`, `designLabel`, `designImageUrl` and (when the style has a worn photo in that
+    colour) `designWornImageUrl`, and no `appointmentTime`. Each shop is
     queued separately, so one failing (logged only) doesn't stop the others.
   - The bot sends the shop's group a `👗 Thiết kế tham khảo` message (name, room, **email**, design,
-    comments: the email is shown so the shop can reply; booking messages hide it), then the picture
-    as a photo (it downloads the PNG from `designImageUrl`; if it can't, it puts the link in the message). The
-    link only works from the live site, so a design sent from `localhost` gets the link, not the
-    picture.
+    comments: the email is shown so the shop can reply; booking messages hide it), then two photos:
+    the "Your colour" PNG from `designImageUrl` and the "See it worn" photo from
+    `designWornImageUrl` (left out for the tuxedo, which has only black). A picture it can't
+    download goes in the message as a link. The links only work from the live site, so a design
+    sent from `localhost` gets links, not pictures.
 
 ### Adding or changing styles and colours
 
@@ -78,14 +95,15 @@ image output isn't on the free tier). **Only on your PC**: the site never uses i
 Vercel. Optional `GEMINI_IMAGE_MODEL` (default `gemini-3.1-flash-image`).
 
 **Cost**: about **$0.10 per generated image** (2K). A new style = 2 images (mannequin + worn) ≈ $0.20;
-a new colour = $0 (tinting only). Building everything (Dec 2026) took 50 images, about $4.50, including
+a new colour = $0 (tinting only, mannequin and worn). Building everything (Dec 2026) took 50 images, about $4.50, including
 retries. Check charges at https://console.cloud.google.com/billing → Reports (a few hours' delay).
 
 | To… | Do this |
 | --- | --- |
 | Add a **colour** | Add it to the garment's `colors` in `data/design-catalog.json`, then `npm run design-images -- tint` (free, no API). |
 | Add a **style** | Add it to the garment's `styles` with a `prompt` (mannequin) and a `worn` entry (`color`, `model`, `outfit`), then `npm run design-images -- generate` and `npm run design-images -- worn` (each only makes the missing ones). |
-| Redo a **worn** photo | Edit the style's `worn` entry if needed, then `npm run design-images -- worn dress/wrap` (no argument: only the missing ones). |
+| Redo a **worn** photo | Edit the style's `worn` entry if needed, then `npm run design-images -- worn dress/wrap` (no argument: only the missing ones). Then remake its other colours (next row). |
+| Make a worn photo's **other colours** | Once: `npm install --no-save @huggingface/transformers@3` (the segmentation model's library, about 100 MB, not a project dependency; it downloads the model the first time). Then `npm run design-images -- worn-masks dress/wrap` (no argument: only styles without a mask) and `npm run design-images -- worn-tint` (every style, free, about 2 minutes). Look at the results: if the mask missed part of the garment or caught something else, the tuning is in `WORN_PARTS` / `WORN_STYLE_PARTS` / `WORN_KEEP` at the top of the worn-colours section of the script. A new colour in the catalog only needs `worn-tint`. |
 | Redo a photo you don't like | Edit its `prompt` if needed, then `npm run design-images -- generate suit/tuxedo` (any `garment/style`). |
 
 Look at the new pictures in `public/designs/` before committing; AI results vary, so regenerate any

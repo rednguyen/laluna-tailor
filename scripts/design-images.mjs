@@ -5,6 +5,8 @@
 //   node scripts/design-images.mjs tint                re-tint all colours from the saved photos (free)
 //   node scripts/design-images.mjs worn                "See it worn" photo for every style that has none yet
 //   node scripts/design-images.mjs worn dress/wrap      (re)make just these
+//   node scripts/design-images.mjs worn-masks [dress/wrap]  find the garment in worn photos (free, local model)
+//   node scripts/design-images.mjs worn-tint [dress/wrap]   recolour worn photos into every colour (free)
 //
 // 1. generate: Gemini draws each style ONCE, in white fabric on a green screen, from the
 //    style's `prompt` in data/design-catalog.json. Saved to design-assets/<garment>-<style>.jpg
@@ -13,12 +15,14 @@
 //    by the colour (keeping folds and shading) and saves public/designs/<garment>/<style>/<color>.jpg.
 //    Lists the styles that have photos in data/design-photos.json (the site reads it).
 // 3. worn: Gemini photographs a model wearing the style, in one colour, as described by the
-//    style's `worn` entry (colour, model, outfit). Not tinted: a person can't be recoloured.
+//    style's `worn` entry (colour, model, outfit).
 //    Saved to design-assets/worn/<garment>-<style>.jpg and public/designs/<garment>/<style>/worn.jpg.
+// 4. worn-masks + worn-tint: recolour each worn photo into the garment's other colours, without
+//    Gemini (see the "worn colours" section below).
 //
-// Needs GEMINI_API_KEY in .env.local. Optional GEMINI_IMAGE_MODEL (default below).
+// generate and worn need GEMINI_API_KEY in .env.local. Optional GEMINI_IMAGE_MODEL (default below).
 
-import { readFile, writeFile, mkdir, access } from "node:fs/promises";
+import { readFile, writeFile, mkdir, access, rm } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -247,20 +251,316 @@ async function tintAll() {
   await writeManifest();
 }
 
-/** data/design-photos.json: which styles have tinted photos, and which have a worn photo. */
+/**
+ * data/design-photos.json: which styles have tinted photos, which have a worn photo, and which
+ * colours each worn photo has been recoloured into.
+ */
 async function writeManifest() {
   const styles = [];
   const worn = [];
+  const wornColors = {};
   for (const item of allStyles) {
     if (await exists(join(OUT_DIR, item.garment.id, item.style.id, `${item.garment.colors[0].id}.jpg`))) {
       styles.push(key(item));
     }
     if (await exists(wornOutPath(item))) worn.push(key(item));
+    const colors = [];
+    for (const color of item.garment.colors) {
+      if (await exists(wornColorPath(item, color))) colors.push(color.id);
+    }
+    if (colors.length) wornColors[key(item)] = colors;
   }
-  await writeFile(MANIFEST, JSON.stringify({ styles, worn }, null, 2) + "\n");
+  await writeFile(MANIFEST, JSON.stringify({ styles, worn, wornColors }, null, 2) + "\n");
   console.log(
-    `${styles.length}/${allStyles.length} styles have photos, ${worn.length} have a worn photo (data/design-photos.json).`
+    `${styles.length}/${allStyles.length} styles have photos, ${worn.length} have a worn photo, ` +
+      `${Object.keys(wornColors).length} have it in more colours (data/design-photos.json).`
   );
+}
+
+// ------------------------------------------------------------------ worn colours
+//
+// worn-masks: a clothing-segmentation model (Xenova/segformer_b2_clothes, runs on this PC, free)
+//   finds the garment in each worn photo. The outline is then trimmed to the pixels that are the
+//   garment's own colour (so a suit's shirt and tie, or an ao dai's white trousers, stay as they
+//   are) and kept off skin and hair. Saved to design-assets/worn-masks/<garment>-<style>.png
+//   (white = garment), committed, so this only runs again for a new or redone worn photo.
+//   Needs the model's library, which isn't a project dependency:
+//     npm install --no-save @huggingface/transformers@3
+// worn-tint: repaints the masked pixels in every colour of the garment, keeping the photo's
+//   light and shade, and saves public/designs/<garment>/<style>/worn-<color>.jpg. Free.
+
+const wornMaskPath = ({ garment, style }) => join(SOURCE_DIR, "worn-masks", `${garment.id}-${style.id}.png`);
+const wornColorPath = ({ garment, style }, color) => join(OUT_DIR, garment.id, style.id, `worn-${color.id}.jpg`);
+
+// Which of the model's labels make up the garment; whether to also trim pixels inside the
+// outline that aren't the garment's colour (a suit's shirt and tie, a shirt's buttons); and how
+// much being lighter or darker than the garment counts in that. Light falling on the cloth makes
+// it up to ~25 lighter, so that counts little (a white shirt is far lighter still).
+const WORN_PARTS = {
+  suit: { labels: ["Upper-clothes", "Pants"], colourOnly: true, lighter: 0.08, darker: 0.3 },
+  shirt: { labels: ["Upper-clothes"], colourOnly: true, lighter: 0.2, darker: 0.15 },
+  dress: { labels: ["Dress"], colourOnly: false, lighter: 0.3, darker: 0.3 },
+  "ao-dai": { labels: ["Dress", "Upper-clothes", "Pants", "Skirt", "Left-leg", "Right-leg"], colourOnly: true, lighter: 0.3, darker: 0.3 },
+};
+// Per style: the ivory lotus ao dai (trousers too) has nothing else to trim out, and it is too
+// close to the cream backdrop and white floor for colour to tell them apart, so it uses the
+// model's outline alone.
+const WORN_STYLE_PARTS = {
+  // Its trousers are labelled "Pants", so "leg" is only bare feet here.
+  "ao-dai/lotus": { outlineOnly: true, labels: ["Dress", "Upper-clothes", "Pants", "Skirt"] },
+};
+// Things in one photo that are too close to the garment's colour to tell apart by colour alone,
+// kept as they are: (x, y, L, a, b) of a pixel in the worn photo → true to keep it.
+const WORN_KEEP = {
+  // The brown knit tie on the beige suit, and the lit side of his neck above it: only a little
+  // redder than the suit.
+  "suit/three-piece": (x, y, L, a) => x > 740 && x < 890 && y > 420 && y < 800 && a > 9,
+};
+const SKIN = ["Face", "Hair", "Left-arm", "Right-arm", "Left-leg", "Right-leg"];
+// A photo darker than this has too little light and shade to recolour.
+const MIN_WORN_LIGHTNESS = 8;
+// Kept to their one worn photo: the black tuxedo's satin lapels turn into grey blotches.
+const NO_WORN_COLOURS = new Set(["suit/tuxedo"]);
+
+const linear = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const gamma = (c) =>
+  Math.max(0, Math.min(255, Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055) * 255)));
+const labF = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+const labFInv = (t) => (t ** 3 > 0.008856 ? t ** 3 : (t - 16 / 116) / 7.787);
+
+function rgbToLab(r, g, b) {
+  r = linear(r); g = linear(g); b = linear(b);
+  const x = labF((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+  const y = labF(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  const z = labF((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+function labToRgb(L, a, b) {
+  const fy = (L + 16) / 116;
+  const x = labFInv(a / 500 + fy) * 0.95047, y = labFInv(fy), z = labFInv(fy - b / 200) * 1.08883;
+  return [
+    gamma(3.2406 * x - 1.5372 * y - 0.4986 * z),
+    gamma(-0.9689 * x + 1.8758 * y + 0.0415 * z),
+    gamma(0.0557 * x - 0.204 * y + 1.057 * z),
+  ];
+}
+
+/** The photo as Lab, one Float32Array of L,a,b per pixel. */
+async function photoLab(file) {
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const lab = new Float32Array(info.width * info.height * 3);
+  for (let i = 0; i < info.width * info.height; i++) {
+    lab.set(rgbToLab(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]), i * 3);
+  }
+  return { data, lab, width: info.width, height: info.height };
+}
+
+/** The garment's colour: the median L, a, b of the pixels where `weight` is 255. */
+function garmentColour(lab, weight) {
+  const L = [], A = [], B = [];
+  for (let i = 0; i < weight.length; i++) {
+    if (weight[i] === 255) { L.push(lab[i * 3]); A.push(lab[i * 3 + 1]); B.push(lab[i * 3 + 2]); }
+  }
+  if (!L.length) throw new Error("the mask is empty");
+  const median = (v) => v.sort((p, q) => p - q)[v.length >> 1];
+  return [median(L), median(A), median(B)];
+}
+
+const grey = (buf, width, height) => sharp(buf, { raw: { width, height, channels: 1 } });
+
+/** Grows (max) or shrinks (min) a one-channel mask by `r` pixels in every direction. */
+function spread(buf, W, H, r, pick = Math.max) {
+  const tmp = Buffer.alloc(buf.length), out = Buffer.alloc(buf.length);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let v = buf[y * W + x];
+      for (let k = Math.max(0, x - r); k <= Math.min(W - 1, x + r); k++) v = pick(v, buf[y * W + k]);
+      tmp[y * W + x] = v;
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      let v = tmp[y * W + x];
+      for (let k = Math.max(0, y - r); k <= Math.min(H - 1, y + r); k++) v = pick(v, tmp[k * W + x]);
+      out[y * W + x] = v;
+    }
+  }
+  return out;
+}
+const greyRaw = (s) => s.extractChannel(0).raw().toBuffer();
+
+async function makeWornMask(item, segment) {
+  const { RawImage } = await import("@huggingface/transformers");
+  const { lab, width: W, height: H } = await photoLab(wornSourcePath(item));
+  const N = W * H;
+  const parts = { ...WORN_PARTS[item.garment.id], ...WORN_STYLE_PARTS[key(item)] };
+  const found = await segment(await RawImage.read(wornSourcePath(item)));
+  const union = async (labels) => {
+    const out = Buffer.alloc(N);
+    for (const r of found.filter((r) => labels.includes(r.label))) {
+      const m = await greyRaw(sharp(Buffer.from(r.mask.data), { raw: { width: r.mask.width, height: r.mask.height, channels: 1 } }).resize(W, H));
+      for (let i = 0; i < N; i++) if (m[i] > 127) out[i] = 255;
+    }
+    return out;
+  };
+  const outline = await union(parts.labels);
+  const skin = await union(SKIN.filter((l) => !parts.labels.includes(l)));
+  const hair = await union(["Hair"]);
+  // Skin close to the garment: the model sometimes labels cloth beside a hand as "arm", and its
+  // "Face" also covers the neck and chest, right up to a neckline.
+  const reach = await greyRaw(grey(outline, W, H).blur(20).threshold(5));
+
+  const sure = await greyRaw(grey(outline, W, H).blur(6).threshold(250)); // the outline, shrunk
+  const maybe = await greyRaw(grey(outline, W, H).blur(10).threshold(5)); // the outline, grown
+  const nearSkin = await greyRaw(grey(skin, W, H).blur(8).threshold(5));
+  const soft = await greyRaw(grey(outline, W, H).blur(4)); // the model's edge, smoothed
+  const [L0, a0, b0] = garmentColour(lab, sure);
+  const keep = WORN_KEEP[key(item)];
+  const backdrop = garmentColour(lab, await union(["Background"]));
+  const skinTone = garmentColour(lab, await greyRaw(grey(await union(["Face"]), W, H).blur(6).threshold(250)));
+  // Next to skin, a garment clearly unlike skin is told apart by colour (catching its shaded
+  // edges and any cloth labelled "arm"); one close to skin (blush) keeps to the model's edge.
+  const unlikeSkin = Math.hypot(L0 - skinTone[0], a0 - skinTone[1], b0 - skinTone[2]) > 20;
+  const hairTone = hair.some((v) => v) ? garmentColour(lab, hair) : skinTone;
+  // How close a pixel is to the garment's colour: hue counts most; saturation and lightness
+  // change with light and shadow on the same cloth, so they count less. Saturated colours
+  // shift more in shadow, so they get more room.
+  const C0 = Math.hypot(a0, b0);
+  const tolerance = 8 + 0.2 * C0;
+  // On a nearly grey garment hue means little, so a change in saturation (a navy tie on a
+  // charcoal suit) counts fully.
+  const chromaWeight = Math.max(0.5, Math.min(1, 1 - C0 / 20));
+  const likeness = (i) => {
+    const dL = lab[i * 3] - L0;
+    const light = dL > 0 ? Math.min(dL, 25) * parts.lighter + Math.max(0, dL - 25) : -dL * parts.darker;
+    const a = lab[i * 3 + 1], b = lab[i * 3 + 2], C = Math.hypot(a, b);
+    const dC = C - C0;
+    const dH = Math.sqrt(Math.max(0, (a - a0) ** 2 + (b - b0) ** 2 - dC * dC)); // hue difference
+    // Paler and lighter is a different, whiter thing (an ao dai's white trousers), not shade.
+    const d = Math.hypot(dH, dC * (dC < 0 && dL > 0 ? 1 : chromaWeight), light);
+    return Math.max(0, Math.min(1, (tolerance + 4 - d) / 6));
+  };
+  // 1 if a pixel is clearly nearer the garment's colour than `other`'s, 0 if nearer `other`'s.
+  // Against skin and hair, lightness counts half: deep shadow in the cloth is dark like skin.
+  const nearerGarment = (i, other, lightness = other === backdrop ? 1 : 0.5) => {
+    const px = [lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2]];
+    const toGarment = Math.hypot((px[0] - L0) * lightness, px[1] - a0, px[2] - b0);
+    const toOther = Math.hypot((px[0] - other[0]) * lightness, px[1] - other[1], px[2] - other[2]);
+    return Math.max(0, Math.min(1, (toOther - toGarment) / 6 + 0.5));
+  };
+
+  if (parts.outlineOnly) {
+    const shoes = await union(["Left-shoe", "Right-shoe"]);
+    for (let i = 0; i < N; i++) if (shoes[i]) skin[i] = 255;
+    const notSkin = await greyRaw(grey(skin, W, H).blur(2).negate());
+    // Cloth beside a hand that the model labelled "arm": its colour tells it from the hand.
+    // Only patches wider than a few pixels: the hand's own edge, blended with the backdrop,
+    // also looks ivory.
+    const armCloth = Buffer.alloc(N);
+    for (let i = 0; i < N; i++) {
+      if (skin[i] && !shoes[i] && !hair[i] && reach[i]) armCloth[i] = Math.round(255 * nearerGarment(i, skinTone, 0.2)); // skin is warmer; shaded cloth is as dark
+    }
+    const patches = spread(spread(armCloth, W, H, 2, Math.min), W, H, 2);
+    const only = Buffer.alloc(N);
+    for (let i = 0; i < N; i++) only[i] = Math.max(Math.min(soft[i], notSkin[i]), Math.min(patches[i], armCloth[i]));
+    await mkdir(dirname(wornMaskPath(item)), { recursive: true });
+    await grey(only, W, H).png().toFile(wornMaskPath(item));
+    return { lightness: L0 };
+  }
+
+  const alpha = Buffer.alloc(N);
+  for (let i = 0; i < N; i++) {
+    if (hair[i] && !unlikeSkin) continue;
+    let a;
+    if (nearSkin[i] && unlikeSkin) {
+      if (!maybe[i] && !(skin[i] && reach[i])) continue;
+      // The model's edge (dresses) or the garment's colour, but never skin-coloured pixels.
+      const cloth = parts.colourOnly ? likeness(i) : Math.max(likeness(i), soft[i] / 255);
+      a = Math.min(cloth, nearerGarment(i, skinTone));
+      if (hair[i]) a = Math.min(a, nearerGarment(i, hairTone)); // hair over a shoulder strap
+    } else {
+      if (!maybe[i] || skin[i]) continue;
+      a = parts.colourOnly || !sure[i] ? likeness(i) : 1;
+      if (nearSkin[i]) a = Math.min(a, soft[i] / 255); // beside skin, keep to the model's edge
+    }
+    if (!outline[i]) a = Math.min(a, nearerGarment(i, backdrop)); // e.g. ivory on the cream backdrop
+    if (keep && keep(i % W, (i / W) | 0, lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2])) a = 0;
+    alpha[i] = Math.round(255 * a);
+  }
+  // Fill small holes (light catching the cloth), keeping out of skin and the backdrop; then
+  // remove specks and soften the edge a touch.
+  const closed = spread(spread(alpha, W, H, 3), W, H, 3, Math.min);
+  for (let i = 0; i < N; i++) if (maybe[i] && !skin[i] && outline[i]) alpha[i] = Math.max(alpha[i], closed[i]);
+  const clean = await greyRaw(grey(alpha, W, H).median(5).blur(1.2));
+  // The soft edge starts a pixel or two inside the cloth: grow it onto edge pixels that are
+  // still the garment's colour, so no rim of the old colour is left around it.
+  const grown = await greyRaw(grey(spread(clean, W, H, 2), W, H).blur(0.8));
+  for (let i = 0; i < N; i++) {
+    if (grown[i] > clean[i] && !(hair[i] && !unlikeSkin) && !(keep && keep(i % W, (i / W) | 0, lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2]))) {
+      const garmentLike = Math.min(nearerGarment(i, skinTone), nearerGarment(i, backdrop), nearerGarment(i, hairTone));
+      clean[i] = Math.max(clean[i], Math.round(grown[i] * garmentLike));
+    }
+  }
+  await mkdir(dirname(wornMaskPath(item)), { recursive: true });
+  await grey(clean, W, H).png().toFile(wornMaskPath(item));
+  return { lightness: L0 };
+}
+
+async function wornMasks(items) {
+  let transformers;
+  try {
+    transformers = await import("@huggingface/transformers");
+  } catch {
+    throw new Error("Install the segmentation library first: npm install --no-save @huggingface/transformers@3");
+  }
+  const segment = await transformers.pipeline("image-segmentation", "Xenova/segformer_b2_clothes");
+  for (const item of items) {
+    const { lightness } = await makeWornMask(item, segment);
+    console.log(`  ✓ ${key(item)} mask${lightness < MIN_WORN_LIGHTNESS ? " (too dark to recolour: worn-tint skips it)" : ""}`);
+  }
+}
+
+async function wornTint(items) {
+  for (const item of items) {
+    if (!(await exists(wornMaskPath(item)))) {
+      console.log(`  - ${key(item)}: no mask yet (run worn-masks)`);
+      continue;
+    }
+    const { data, lab, width: W, height: H } = await photoLab(wornSourcePath(item));
+    const mask = await greyRaw(sharp(wornMaskPath(item)).resize(W, H));
+    const solid = Buffer.from(mask.map((v) => (v === 255 ? 255 : 0)));
+    const [L0, a0, b0] = garmentColour(lab, solid);
+    if (L0 < MIN_WORN_LIGHTNESS || NO_WORN_COLOURS.has(key(item))) {
+      console.log(`  - ${key(item)}: keeps its one worn photo (too dark to recolour well)`);
+      for (const color of item.garment.colors) await rm(wornColorPath(item, color), { force: true });
+      continue;
+    }
+    let made = 0;
+    for (const color of item.garment.colors) {
+      if (color.id === item.style.worn.color) continue; // that's worn.jpg itself
+      const [Lt, at, bt] = rgbToLab(...toRgb(color.hex));
+      // Keep the photo's light and shade, scaled to the new colour: a dark colour has smaller
+      // swings in lightness than a light one.
+      const contrast = Math.max(0.35, Math.min(1.6, (Lt + 10) / (L0 + 10)));
+      const out = Buffer.from(data);
+      for (let i = 0; i < W * H; i++) {
+        // Edge pixels are part garment in the photo, so paint them more fully: blending them
+        // half-and-half would leave a thin rim of the old colour.
+        const A = Math.min(1, (mask[i] / 255) * 1.6);
+        if (!A) continue;
+        const L = Math.max(0, Math.min(100, Lt + (lab[i * 3] - L0) * contrast));
+        const px = labToRgb(L, at + (lab[i * 3 + 1] - a0) * 0.5, bt + (lab[i * 3 + 2] - b0) * 0.5);
+        for (let j = 0; j < 3; j++) out[i * 3 + j] = Math.round(data[i * 3 + j] * (1 - A) + px[j] * A);
+      }
+      await sharp(out, { raw: { width: W, height: H, channels: 3 } })
+        .resize({ width: OUT_W, height: OUT_H, fit: "cover" }) // same crop as worn.jpg
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toFile(wornColorPath(item, color));
+      made++;
+    }
+    console.log(`  ✓ ${key(item)} → ${made} colours`);
+  }
 }
 
 async function runGeneration(label, items, run, env) {
@@ -311,7 +611,28 @@ if (command === "generate") {
   await writeManifest();
 } else if (command === "tint") {
   await tintAll();
+} else if (command === "worn-masks" || command === "worn-tint") {
+  const unknown = only.filter((k) => !allStyles.some((item) => key(item) === k));
+  if (unknown.length) throw new Error(`Unknown style(s): ${unknown.join(", ")}`);
+  const items = [];
+  for (const item of allStyles) {
+    if ((only.length ? only.includes(key(item)) : true) && (await exists(wornSourcePath(item)))) items.push(item);
+  }
+  if (command === "worn-masks") {
+    // Without names, only the styles that have no mask yet.
+    const todo = [];
+    for (const item of items) if (only.length || !(await exists(wornMaskPath(item)))) todo.push(item);
+    console.log(`Making ${todo.length} worn mask(s)…`);
+    await wornMasks(todo);
+  } else {
+    console.log(`Recolouring ${items.length} worn photo(s)…`);
+    await wornTint(items);
+  }
+  await writeManifest();
 } else {
-  console.log("Usage: node scripts/design-images.mjs generate [garment/style ...] | tint | worn [garment/style ...]");
+  console.log(
+    "Usage: node scripts/design-images.mjs generate [garment/style ...] | tint | worn [garment/style ...]" +
+      " | worn-masks [garment/style ...] | worn-tint [garment/style ...]"
+  );
   process.exitCode = 1;
 }

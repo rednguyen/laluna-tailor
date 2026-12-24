@@ -102,9 +102,32 @@ type SendDesignRequestEmailsArgs = {
   comments?: string;
   designLabel: string;
   designImageUrl: string;
+  /** The model photo in the same colour ("See it worn"), shown beside the design if there is one. */
+  designWornImageUrl?: string;
   /** Link back to the tailor page, to book a fitting later. */
   tailorPageUrl: string;
 };
+
+const pictureStyle = "display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 6px;";
+
+/** The design picture, with the "See it worn" photo beside it when there is one (a table, for email apps). */
+function designPicturesHtml(args: SendDesignRequestEmailsArgs): string {
+  const design = `<img src="${args.designImageUrl}" alt="${args.designLabel}" width="240" style="${pictureStyle}" />`;
+  if (!args.designWornImageUrl) return design;
+  const cell = (img: string, caption: string) => `
+            <td width="50%" valign="top" style="padding: 0 6px; text-align: center;">
+              ${img}
+              <p style="margin: 6px 0 0; font-size: 12px; color: #6b7280;">${caption}</p>
+            </td>`;
+  return `
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;">
+          <tr>${cell(design, "Your colour")}${cell(
+            `<img src="${args.designWornImageUrl}" alt="${args.designLabel}, worn" width="200" style="${pictureStyle}" />`,
+            "Worn"
+          )}
+          </tr>
+        </table>`;
+}
 
 function buildDesignRequestEmailHtml(args: SendDesignRequestEmailsArgs, shopName: string): string {
   return `
@@ -114,7 +137,7 @@ function buildDesignRequestEmailHtml(args: SendDesignRequestEmailsArgs, shopName
       <p>Thank you for sending your design to <strong>${shopName}</strong>! Here is what they received:</p>
       <div style="background: #fdf8f0; border-radius: 8px; padding: 16px 20px; margin: 20px 0; text-align: center;">
         <p style="margin: 0 0 8px; font-size: 14px; color: #6b7280;">Your design</p>
-        <img src="${args.designImageUrl}" alt="${args.designLabel}" width="240" style="display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 6px;" />
+        ${designPicturesHtml(args)}
         <p style="margin: 8px 0 0; font-weight: bold; color: #0f4c81;">${args.designLabel}</p>
       </div>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px;">

@@ -78,7 +78,12 @@ export function designPhotoPath({ garment, style, color }: ResolvedDesign): stri
 }
 
 /** The style's "See it worn" photo and the colour it's shown in, or null if it has none. */
-export function wornPhoto({ garment, style }: ResolvedDesign): { src: string; color: DesignColor } | null {
+export function wornPhoto({ garment, style, color: picked }: ResolvedDesign): { src: string; color: DesignColor } | null {
+  // Recoloured worn photos (public/designs/<garment>/<style>/worn-<color>.jpg), if this colour has one.
+  const recoloured: string[] = (photoManifest as { wornColors?: Record<string, string[]> }).wornColors?.[`${garment.id}/${style.id}`] ?? [];
+  if (recoloured.includes(picked.id)) {
+    return { src: `/designs/${garment.id}/${style.id}/worn-${picked.id}.jpg`, color: picked };
+  }
   const color = garment.colors.find((c) => c.id === style.worn?.color);
   return color && wornKeys.has(`${garment.id}/${style.id}`)
     ? { src: `/designs/${garment.id}/${style.id}/worn.jpg`, color }
